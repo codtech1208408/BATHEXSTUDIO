@@ -46,15 +46,36 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     );
   }
 
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <div className="relative h-10 w-14 shrink-0 overflow-hidden">
+          <img
+            src="/images/logo.png"
+            alt="BX Bathex Studio"
+            className="h-[155%] w-full max-w-none object-cover object-top"
+          />
+        </div>
+        <div className="flex flex-col items-center leading-none">
+          <div className="flex items-baseline gap-1 text-[15px] tracking-wide">
+            <span className="font-extrabold text-navy">BATHEX</span>
+            <span className="font-semibold text-gold-dark">STUDIO</span>
+          </div>
+          <div className="mt-0.5 flex items-center gap-1 text-[8px] italic text-navy/80">
+            <span className="h-[1.5px] w-2.5 bg-gold" />
+            <span className="whitespace-nowrap">Where Luxury Meets Comfort</span>
+            <span className="h-[1.5px] w-2.5 bg-gold" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <img
-      src={compact ? '/images/logo-mobile.png' : '/images/logo-horizontal.png'}
+      src="/images/logo-horizontal.png"
       alt="Bathex Studio — Where Luxury Meets Comfort"
-      className={`w-auto object-contain ${
-        compact
-          ? 'h-12 w-full max-w-[235px] object-left sm:h-12 sm:max-w-none'
-          : 'h-14 sm:h-16 lg:h-[68px]'
-      }`}
+      className="h-14 w-auto object-contain sm:h-16 lg:h-[68px]"
     />
   );
 };
