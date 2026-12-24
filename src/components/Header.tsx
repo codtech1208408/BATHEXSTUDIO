@@ -176,25 +176,25 @@ export const Header: React.FC = () => {
       </nav>
 
       {/* Mobile Compact Header */}
-      <div className="flex w-full items-center justify-between gap-1.5 border-b border-gray-100 bg-white px-2.5 py-1.5 md:hidden">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div className="flex h-[56px] w-full items-center justify-between gap-1 border-b border-gray-100 bg-white px-2 py-1 md:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
           <button
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
             className="shrink-0 rounded-lg p-1 text-navy hover:bg-gray-100"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-6 w-6" />
           </button>
 
           <button
             onClick={() => handleNav('home')}
-            className="flex min-w-0 items-center text-left focus:outline-none"
+            className="flex min-w-0 flex-1 items-center text-left focus:outline-none"
           >
             <BrandLogo compact />
           </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <button
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Search"

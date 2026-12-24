@@ -51,7 +51,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       src={compact ? '/images/logo-mobile.png' : '/images/logo-horizontal.png'}
       alt="Bathex Studio — Where Luxury Meets Comfort"
       className={`w-auto object-contain ${
-        compact ? 'h-10 max-w-full sm:h-11' : 'h-14 sm:h-16 lg:h-[68px]'
+        compact
+          ? 'h-12 w-full max-w-[235px] object-left sm:h-12 sm:max-w-none'
+          : 'h-14 sm:h-16 lg:h-[68px]'
       }`}
     />
   );
