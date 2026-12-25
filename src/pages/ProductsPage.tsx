@@ -173,22 +173,22 @@ export const ProductsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto sm:mt-3 sm:gap-2.5">
+              <div className="mt-2 grid grid-cols-4 gap-1 sm:mt-3 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <option value="featured">Sort By</option>
-                  <option value="price-asc">Price: Low</option>
-                  <option value="price-desc">Price: High</option>
+                  <option value="price-asc">Low–High</option>
+                  <option value="price-desc">High–Low</option>
                   <option value="rating">Top Rated</option>
                 </select>
 
                 <select
                   value={selectedBrand}
                   onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   {brands.map((b) => (
                     <option key={b} value={b}>
@@ -200,7 +200,7 @@ export const ProductsPage: React.FC = () => {
                 <select
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <option value={60000}>Price</option>
                   <option value={5000}>≤ ₹5,000</option>
@@ -216,9 +216,9 @@ export const ProductsPage: React.FC = () => {
                     setMaxPrice(60000);
                     setSortBy('featured');
                   }}
-                  className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2 py-1 text-[9.5px] font-bold text-navy hover:bg-gold/20 sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="flex w-full items-center justify-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-1.5 py-1 text-[9px] font-bold text-navy hover:bg-gold/20 sm:ml-auto sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  <SlidersHorizontal className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  <SlidersHorizontal className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                   <span>Filter</span>
                 </button>
               </div>

@@ -61,14 +61,21 @@ export const ServicesPage: React.FC = () => {
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 -left-1 h-full w-24 sm:w-36"
+              className="pointer-events-none absolute inset-y-0 -left-1 h-full w-24 sm:w-40"
             >
-              <path d="M0,0 L72,0 C55,46 28,82 0,100 Z" fill="#0B1A33" />
+              <defs>
+                <linearGradient id="packagesGoldArc" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#E6C677" />
+                  <stop offset="50%" stopColor="#C89B3C" />
+                  <stop offset="100%" stopColor="#A67C23" />
+                </linearGradient>
+              </defs>
+              <path d="M0,0 L74,0 C52,54 22,86 0,100 Z" fill="#0B1A33" />
               <path
-                d="M72,0 C55,46 28,82 0,100"
+                d="M74,0 C52,54 22,86 0,100"
                 fill="none"
-                stroke="#D4A94B"
-                strokeWidth="3.5"
+                stroke="url(#packagesGoldArc)"
+                strokeWidth="6"
               />
             </svg>
           </div>
