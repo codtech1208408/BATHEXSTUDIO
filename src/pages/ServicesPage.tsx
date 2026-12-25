@@ -55,7 +55,7 @@ export const ServicesPage: React.FC = () => {
             <img
               src="/images/pkg-suite.png"
               alt="Our Packages"
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-[center_68%]"
             />
             <svg
               viewBox="0 0 100 100"
