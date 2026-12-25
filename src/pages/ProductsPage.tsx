@@ -3,6 +3,7 @@ import {
   Award,
   Bath,
   CheckCircle2,
+  ChevronDown,
   Droplets,
   Grid,
   Heart,
@@ -173,40 +174,49 @@ export const ProductsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="mt-2 grid grid-cols-4 gap-1 sm:mt-3 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
-                >
-                  <option value="featured">Sort By</option>
-                  <option value="price-asc">Low–High</option>
-                  <option value="price-desc">High–Low</option>
-                  <option value="rating">Top Rated</option>
-                </select>
+              <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto sm:mt-3 sm:flex-wrap sm:gap-2.5">
+                <div className="relative shrink-0">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="appearance-none rounded-full border border-gray-200 bg-white py-1 pl-2 pr-5 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:py-1.5 sm:pl-3 sm:pr-7 sm:text-xs"
+                  >
+                    <option value="featured">Sort By</option>
+                    <option value="price-asc">Low–High</option>
+                    <option value="price-desc">High–Low</option>
+                    <option value="rating">Top Rated</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-navy sm:right-2 sm:h-3.5 sm:w-3.5" />
+                </div>
 
-                <select
-                  value={selectedBrand}
-                  onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
-                >
-                  {brands.map((b) => (
-                    <option key={b} value={b}>
-                      {b === 'All' ? 'Brand' : b}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative shrink-0">
+                  <select
+                    value={selectedBrand}
+                    onChange={(e) => setSelectedBrand(e.target.value)}
+                    className="appearance-none rounded-full border border-gray-200 bg-white py-1 pl-2 pr-5 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:py-1.5 sm:pl-3 sm:pr-7 sm:text-xs"
+                  >
+                    {brands.map((b) => (
+                      <option key={b} value={b}>
+                        {b === 'All' ? 'Brand' : b}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-navy sm:right-2 sm:h-3.5 sm:w-3.5" />
+                </div>
 
-                <select
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full truncate rounded-full border border-gray-200 bg-white px-1.5 py-1 text-[9px] font-semibold text-navy focus:border-gold focus:outline-none sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
-                >
-                  <option value={60000}>Price</option>
-                  <option value={5000}>≤ ₹5,000</option>
-                  <option value={15000}>≤ ₹15,000</option>
-                  <option value={25000}>≤ ₹25,000</option>
-                </select>
+                <div className="relative shrink-0">
+                  <select
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    className="appearance-none rounded-full border border-gray-200 bg-white py-1 pl-2 pr-5 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:py-1.5 sm:pl-3 sm:pr-7 sm:text-xs"
+                  >
+                    <option value={60000}>Price</option>
+                    <option value={5000}>≤ ₹5,000</option>
+                    <option value={15000}>≤ ₹15,000</option>
+                    <option value={25000}>≤ ₹25,000</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-navy sm:right-2 sm:h-3.5 sm:w-3.5" />
+                </div>
 
                 <button
                   onClick={() => {
@@ -216,7 +226,7 @@ export const ProductsPage: React.FC = () => {
                     setMaxPrice(60000);
                     setSortBy('featured');
                   }}
-                  className="flex w-full items-center justify-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-1.5 py-1 text-[9px] font-bold text-navy hover:bg-gold/20 sm:ml-auto sm:w-auto sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2 py-1 text-[9.5px] font-bold text-navy hover:bg-gold/20 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <SlidersHorizontal className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                   <span>Filter</span>
