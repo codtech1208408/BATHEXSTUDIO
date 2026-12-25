@@ -51,16 +51,26 @@ export const ServicesPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="relative col-span-6 min-h-[125px] sm:col-span-5 sm:min-h-[190px]">
+          <div className="relative col-span-6 min-h-[125px] sm:col-span-6 sm:min-h-[190px]">
             <img
               src="/images/pkg-suite.png"
               alt="Our Packages"
               className="h-full w-full object-cover"
             />
-            <div
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute -left-8 bottom-0 top-0 w-16 rounded-r-full border-r-4 border-gold bg-navy sm:-left-12 sm:w-24"
-            />
+              className="pointer-events-none absolute inset-y-0 -left-1 h-full w-24 sm:w-36"
+            >
+              <path d="M0,0 L72,0 C55,46 28,82 0,100 Z" fill="#0B1A33" />
+              <path
+                d="M72,0 C55,46 28,82 0,100"
+                fill="none"
+                stroke="#D4A94B"
+                strokeWidth="3.5"
+              />
+            </svg>
           </div>
         </div>
       </section>

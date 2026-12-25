@@ -21,7 +21,7 @@ export const GalleryPage: React.FC = () => {
       {/* Curved Navy & Gold Hero Banner matching reference */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-12 items-stretch">
-          <div className="relative z-10 col-span-7 flex flex-col justify-center px-4 py-6 sm:px-8 sm:py-10">
+          <div className="relative z-10 col-span-6 flex flex-col justify-center bg-navy px-4 py-6 sm:col-span-6 sm:px-8 sm:py-10">
             <h1 className="font-serif text-2xl font-bold sm:text-4xl">
               Our <span className="text-gold-light">Gallery</span>
             </h1>
@@ -30,17 +30,26 @@ export const GalleryPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="relative col-span-5 min-h-[120px] sm:min-h-[180px]">
+          <div className="relative col-span-6 min-h-[130px] sm:min-h-[190px]">
             <img
               src="/images/prod-mirror.png"
               alt="Our Gallery"
               className="h-full w-full object-cover"
             />
-            {/* Curved Navy & Gold divider */}
-            <div
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute -left-8 bottom-0 top-0 w-16 rounded-r-full border-r-4 border-gold bg-navy sm:-left-12 sm:w-24"
-            />
+              className="pointer-events-none absolute inset-y-0 -left-1 h-full w-24 sm:w-36"
+            >
+              <path d="M0,0 L72,0 C55,46 28,82 0,100 Z" fill="#0B1A33" />
+              <path
+                d="M72,0 C55,46 28,82 0,100"
+                fill="none"
+                stroke="#D4A94B"
+                strokeWidth="3.5"
+              />
+            </svg>
           </div>
         </div>
       </section>
