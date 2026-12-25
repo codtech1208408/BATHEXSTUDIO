@@ -17,8 +17,13 @@ export const Footer: React.FC = () => {
   const { navigate, setSelectedPackageModal, showToast } = useApp();
 
   return (
-    <footer className="relative z-10 bg-navy pb-20 text-white md:pb-8">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="relative z-10 mt-6 overflow-hidden rounded-t-[38px] border-t-2 border-gold/60 bg-navy pb-20 text-white shadow-[0_-12px_40px_rgba(11,26,51,0.2)] sm:rounded-t-[72px] md:pb-8">
+      {/* Subtle decorative curved glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 h-44 w-[90%] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl"
+      />
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand Column */}
           <div className="lg:col-span-2">
@@ -64,7 +69,8 @@ export const Footer: React.FC = () => {
                 { label: 'Home', route: 'home' as const },
                 { label: 'About Us', route: 'about' as const },
                 { label: 'Products', route: 'products' as const },
-                { label: 'Services', route: 'services' as const },
+                { label: 'Packages', route: 'services' as const },
+                { label: 'How It Works', route: 'how-it-works' as const },
                 { label: 'Gallery', route: 'gallery' as const },
                 { label: 'Contact Us', route: 'contact' as const },
               ].map((link) => (

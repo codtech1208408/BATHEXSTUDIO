@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Calculator } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { RENOVATION_PACKAGES } from '../data/siteData';
+import { Reveal } from './Reveal';
 
 interface CostCalculatorProps {
   selectedPkgId?: string;
@@ -39,7 +40,8 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
 
   return (
     <section id="cost-calculator" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="overflow-hidden rounded-2xl border border-gold/25 bg-white shadow-card">
+      <Reveal variant="zoom-in">
+        <div className="glass-card overflow-hidden rounded-2xl">
         {/* Top / Banner Strip matching reference */}
         <div className="navy-gradient relative flex flex-col items-start justify-between gap-4 p-6 text-white md:flex-row md:items-center md:px-8">
           <div className="flex items-start gap-4">
@@ -197,7 +199,8 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, MessageCircle, Phone, UserCheck } from 'lucide-react';
+import { Reveal } from '../components/Reveal';
 import { useApp } from '../context/AppContext';
 import { COMPANY_INFO } from '../data/siteData';
 
@@ -36,8 +37,8 @@ export const ContactPage: React.FC = () => {
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Contact Information */}
-          <div className="space-y-5 lg:col-span-5">
-            <div className="navy-gradient rounded-2xl p-6 text-white shadow-card">
+          <Reveal variant="slide-left" className="space-y-5 lg:col-span-5">
+            <div className="glass-navy rounded-2xl p-6 text-white shadow-card">
               <h2 className="font-serif text-2xl font-bold text-gold-light">
                 {COMPANY_INFO.name}
               </h2>
@@ -129,7 +130,7 @@ export const ContactPage: React.FC = () => {
             </div>
 
             {/* Google Maps Embed Card */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="glass-card overflow-hidden rounded-2xl p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-base font-bold text-navy">
                   Bengaluru Studio Location
@@ -153,11 +154,11 @@ export const ContactPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Enquiry Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-card sm:p-8">
+          <Reveal variant="slide-right" className="lg:col-span-7">
+            <div className="glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="font-serif text-2xl font-bold text-navy">
                 Send an Enquiry
               </h2>
@@ -231,13 +232,13 @@ export const ContactPage: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="gold-gradient gold-gradient-hover w-full rounded-lg py-3 text-sm font-bold text-navy shadow-gold transition"
+                  className="gold-gradient gold-gradient-hover gold-shimmer w-full rounded-lg py-3 text-sm font-bold text-navy shadow-gold transition"
                 >
                   Submit Enquiry →
                 </button>
               </form>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </div>

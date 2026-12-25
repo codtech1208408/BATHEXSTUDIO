@@ -1,21 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   Award,
-  Bath,
   CalendarCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Droplets,
-  HardHat,
   Headphones,
-  Layers,
-  Lightbulb,
+  Home,
   MessageCircle,
-  PencilRuler,
   Phone,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -23,6 +17,8 @@ import {
 } from 'lucide-react';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { CostCalculator } from '../components/CostCalculator';
+import { HowItWorksSection } from '../components/HowItWorksSection';
+import { Reveal } from '../components/Reveal';
 import { useApp } from '../context/AppContext';
 import {
   COMPANY_INFO,
@@ -84,17 +80,22 @@ export const HomePage: React.FC = () => {
       title: 'Expert Support',
       subtitle: 'From Consultation to Aftercare',
     },
+    {
+      icon: Home,
+      title: '1000+ Homes Delivered',
+      subtitle: 'Trusted Across India',
+    },
   ];
 
   const homeServices = [
-    { name: 'Bathroom Renovation', icon: Bath },
-    { name: 'New Bathroom Construction', icon: HardHat },
-    { name: 'Remodelling & Upgrades', icon: RefreshCw },
-    { name: 'Tiling & Flooring', icon: Layers },
-    { name: 'Plumbing & Fittings', icon: Wrench },
-    { name: 'Waterproofing Solutions', icon: Droplets },
-    { name: 'Electrical & Lighting', icon: Lightbulb },
-    { name: 'Interior Designing', icon: PencilRuler },
+    { name: 'Bathroom Renovation', image: '/images/pkg-premium.png' },
+    { name: 'New Bathroom Construction', image: '/images/pkg-classic.png' },
+    { name: 'Remodelling & Upgrades', image: '/images/before-after-bath.png' },
+    { name: 'Tiling & Flooring', image: '/images/prod-tiles.png' },
+    { name: 'Plumbing & Fittings', image: '/images/prod-faucet.png' },
+    { name: 'Waterproofing Solutions', image: '/images/service-waterproofing.png' },
+    { name: 'Electrical & Lighting', image: '/images/prod-mirror.png' },
+    { name: 'Interior Designing', image: '/images/pkg-suite.png' },
   ];
 
   const whyChooseSix = [
@@ -147,7 +148,7 @@ export const HomePage: React.FC = () => {
                       .getElementById('renovation-packages')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="gold-gradient gold-gradient-hover rounded-lg px-6 py-3 text-sm font-bold text-navy shadow-gold transition"
+                  className="gold-gradient gold-gradient-hover gold-shimmer rounded-lg px-6 py-3 text-sm font-bold text-navy shadow-gold transition"
                 >
                   {currentHero.ctaLabel} →
                 </button>
@@ -180,29 +181,31 @@ export const HomePage: React.FC = () => {
       {/* 4.2 Why Choose Us Highlights */}
       <section className="border-b border-gray-100 bg-cream py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {whyHighlights.map((item) => {
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {whyHighlights.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="flex min-w-0 items-center gap-2.5 rounded-xl bg-white p-2.5 shadow-sm sm:gap-3 sm:p-3"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/40 bg-gold-soft text-gold-dark sm:h-10 sm:w-10">
-                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="break-words text-xs font-bold text-navy sm:text-sm">
-                      {item.title}
+                <Reveal key={item.title} variant="zoom-in" delay={idx * 60}>
+                  <div className="glass-card flex h-full min-w-0 items-center gap-2.5 rounded-xl p-2.5 transition duration-300 hover:-translate-y-1 sm:gap-3 sm:p-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/40 bg-gold-soft text-gold-dark sm:h-10 sm:w-10">
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
-                    <div className="break-words text-[11px] text-gray-500">{item.subtitle}</div>
+                    <div className="min-w-0">
+                      <div className="break-words text-xs font-bold text-navy sm:text-sm">
+                        {item.title}
+                      </div>
+                      <div className="break-words text-[11px] text-gray-500">{item.subtitle}</div>
+                    </div>
                   </div>
-                </div>
+                </Reveal>
               );
             })}
           </div>
         </div>
       </section>
+
+      {/* 4.2.5 How It Works */}
+      <HowItWorksSection compact />
 
       {/* 4.3 Our Bathroom Renovation Packages */}
       <section id="renovation-packages" className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -215,17 +218,17 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {RENOVATION_PACKAGES.map((pkg) => {
+          {RENOVATION_PACKAGES.map((pkg, idx) => {
             const isPopular = pkg.id === 'premium';
             return (
-              <div
-                key={pkg.id}
-                className={`relative flex flex-col overflow-hidden rounded-2xl border transition hover:-translate-y-1 ${
-                  isPopular
-                    ? 'border-gold bg-navy text-white shadow-xl'
-                    : 'border-gray-200 bg-white text-navy shadow-card'
-                }`}
-              >
+              <Reveal key={pkg.id} variant="fade-up" delay={idx * 120} className="flex">
+                <div
+                  className={`relative flex w-full flex-col overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1.5 ${
+                    isPopular
+                      ? 'glass-navy animate-pulse-gold border-gold text-white shadow-xl'
+                      : 'glass-card border-gray-200 text-navy'
+                  }`}
+                >
                 {pkg.badge && (
                   <div className="gold-gradient absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full px-3.5 py-1 text-xs font-bold text-navy shadow-md">
                     ★ {pkg.badge}
@@ -277,12 +280,13 @@ export const HomePage: React.FC = () => {
 
                   <button
                     onClick={() => setSelectedPackageModal(pkg)}
-                    className="gold-gradient gold-gradient-hover mt-6 w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold transition"
+                    className="gold-gradient gold-gradient-hover gold-shimmer mt-6 w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold transition"
                   >
                     View Package →
                   </button>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             );
           })}
         </div>
@@ -309,26 +313,27 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {HOME_PRODUCT_CATEGORIES.map((cat) => (
-            <button
-              key={cat.name}
-              onClick={() => {
-                setSelectedCategory(cat.name);
-                navigate('products');
-              }}
-              className="group overflow-hidden rounded-xl border border-gray-200 bg-white p-3 text-center shadow-sm transition hover:border-gold hover:shadow-card"
-            >
-              <div className="aspect-square overflow-hidden rounded-lg bg-cream">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="mt-2.5 text-xs font-bold text-navy sm:text-sm">
-                {cat.name}
-              </div>
-            </button>
+          {HOME_PRODUCT_CATEGORIES.map((cat, idx) => (
+            <Reveal key={cat.name} variant="zoom-in" delay={idx * 65}>
+              <button
+                onClick={() => {
+                  setSelectedCategory(cat.name);
+                  navigate('products');
+                }}
+                className="glass-card group w-full overflow-hidden rounded-xl p-3 text-center transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-card"
+              >
+                <div className="aspect-square overflow-hidden rounded-lg bg-cream">
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                  />
+                </div>
+                <div className="mt-2.5 text-xs font-bold text-navy sm:text-sm">
+                  {cat.name}
+                </div>
+              </button>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -345,23 +350,25 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-            {homeServices.map((srv) => {
-              const Icon = srv.icon;
-              return (
+            {homeServices.map((srv, idx) => (
+              <Reveal key={srv.name} variant="fade-up" delay={idx * 60}>
                 <button
-                  key={srv.name}
                   onClick={() => navigate('services')}
-                  className="flex flex-col items-center rounded-xl border border-gray-200 bg-white p-4 text-center shadow-sm transition hover:border-gold hover:shadow-card"
+                  className="glass-card group flex h-full w-full flex-col items-center rounded-xl p-3.5 text-center transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-card"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold-soft text-gold-dark">
-                    <Icon className="h-6 w-6" />
+                  <div className="h-16 w-16 overflow-hidden rounded-xl border border-gold/40 bg-cream shadow-sm sm:h-18 sm:w-18">
+                    <img
+                      src={srv.image}
+                      alt={srv.name}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                    />
                   </div>
                   <span className="mt-2.5 text-xs font-semibold leading-snug text-navy">
                     {srv.name}
                   </span>
                 </button>
-              );
-            })}
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -552,7 +559,8 @@ export const HomePage: React.FC = () => {
 
       {/* 4.11 Book Consultation CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
-        <div className="navy-gradient relative overflow-hidden rounded-2xl p-6 text-white shadow-xl sm:p-10">
+        <Reveal variant="zoom-in">
+          <div className="glass-navy relative overflow-hidden rounded-2xl p-6 text-white shadow-xl sm:p-10">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <h2 className="font-serif text-2xl font-bold sm:text-3xl">
@@ -582,13 +590,14 @@ export const HomePage: React.FC = () => {
               </a>
               <button
                 onClick={() => navigate('booking')}
-                className="gold-gradient gold-gradient-hover rounded-lg px-6 py-2.5 text-sm font-bold text-navy shadow-gold transition"
+                className="gold-gradient gold-gradient-hover gold-shimmer rounded-lg px-6 py-2.5 text-sm font-bold text-navy shadow-gold transition"
               >
                 Book Now →
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

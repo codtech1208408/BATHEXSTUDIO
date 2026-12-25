@@ -1,17 +1,40 @@
 import React, { useMemo, useState } from 'react';
 import {
   Award,
+  Bath,
   CheckCircle2,
+  Droplets,
+  Grid,
   Heart,
+  Layers,
+  LayoutGrid,
+  Lightbulb,
+  Package,
   RotateCcw,
   Search,
   ShoppingCart,
   SlidersHorizontal,
+  Sparkles,
   Star,
   Truck,
+  Wrench,
 } from 'lucide-react';
+import { Reveal } from '../components/Reveal';
 import { useApp } from '../context/AppContext';
 import { PRODUCT_CATEGORIES, PRODUCTS } from '../data/siteData';
+
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  'All Products': LayoutGrid,
+  'Wash Basins': Droplets,
+  Toilets: Bath,
+  Showers: Sparkles,
+  'Taps & Faucets': Wrench,
+  'Bathroom Tiles': Grid,
+  'Vanity & Cabinets': Layers,
+  Accessories: Package,
+  'Bath Tubs': Bath,
+  'Mirrors & Lighting': Lightbulb,
+};
 
 export const ProductsPage: React.FC = () => {
   const {
@@ -62,130 +85,112 @@ export const ProductsPage: React.FC = () => {
 
   return (
     <div className="bg-cream pb-12">
-      {/* Hero Banner */}
-      <section className="navy-gradient relative overflow-hidden text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-6 md:grid-cols-12 md:py-10">
-          <div className="md:col-span-7">
-            <h1 className="font-serif text-3xl font-bold sm:text-4xl">
-              Bathroom <span className="text-gold-light">Products</span>
+      {/* Hero Banner matching reference */}
+      <section className="relative overflow-hidden bg-navy text-white">
+        <img
+          src="/images/prod-mirror.png"
+          alt="Bathroom Products"
+          className="absolute inset-0 h-full w-full object-cover object-right opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/20" />
+        <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+          <div className="max-w-lg">
+            <h1 className="font-serif text-2xl font-bold sm:text-4xl">
+              Bathroom Products
             </h1>
-            <p className="mt-2 max-w-lg text-sm text-white/85 sm:text-base">
-              Premium Sanitaryware, Fittings &amp; Accessories for Modern Bathrooms.
+            <p className="mt-1.5 text-xs leading-snug text-white/90 sm:mt-2 sm:text-base">
+              Premium Sanitaryware, Fittings &amp; Accessories for Modern Bathrooms
             </p>
-          </div>
-          <div className="md:col-span-5">
-            <div className="overflow-hidden rounded-xl border border-gold/30 shadow-lg">
-              <img
-                src="/images/prod-basin.png"
-                alt="Bathroom Products"
-                className="h-40 w-full object-cover sm:h-48"
-              />
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Product Benefits */}
-      <section className="border-b border-gray-200 bg-white py-3.5">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:grid-cols-4 sm:px-6">
+      {/* Product Benefits Bar */}
+      <section className="border-b border-gray-200 bg-white py-2.5 sm:py-3.5">
+        <div className="mx-auto grid max-w-7xl grid-cols-4 gap-1.5 px-2 sm:gap-4 sm:px-6">
           {benefits.map((b) => {
             const Icon = b.icon;
             return (
-              <div key={b.label} className="flex items-center justify-center gap-2 text-xs font-bold text-navy sm:text-sm">
-                <Icon className="h-5 w-5 text-gold-dark" />
-                <span>{b.label}</span>
+              <div
+                key={b.label}
+                className="flex flex-col items-center justify-center gap-1 text-center sm:flex-row sm:gap-2 sm:text-left"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-gold-dark sm:h-5 sm:w-5" />
+                <span className="text-[9.5px] font-bold leading-tight text-navy sm:text-sm">
+                  {b.label}
+                </span>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Main Content: Category Sidebar + Product Grid */}
-      <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
-        {/* Mobile Horizontal Category Pills */}
-        <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-          {PRODUCT_CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'border-gold bg-navy text-gold-light'
-                    : 'border-gray-200 bg-white text-navy'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Desktop Category Sidebar */}
-          <aside className="hidden lg:col-span-3 lg:block">
-            <div className="sticky top-36 rounded-2xl border border-gray-200 bg-white p-4 shadow-card">
-              <h2 className="border-b border-gray-100 pb-3 font-serif text-lg font-bold text-navy">
-                Categories
-              </h2>
-              <ul className="mt-3 space-y-1">
-                {PRODUCT_CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <li key={cat}>
-                      <button
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
-                          active
-                            ? 'bg-navy font-semibold text-gold-light'
-                            : 'text-navy hover:bg-gold-soft'
-                        }`}
-                      >
-                        <span>{cat}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+      {/* Main Content: Left Category Sidebar (mobile & desktop) + Right Grid */}
+      <div className="mx-auto mt-4 max-w-7xl px-2 sm:mt-6 sm:px-6">
+        <div className="flex items-start gap-2.5 sm:gap-6">
+          {/* Left Category Sidebar */}
+          <aside className="w-[88px] shrink-0 sm:w-56 lg:w-64">
+            <div className="sticky top-16 space-y-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-card sm:top-36 sm:p-3">
+              {PRODUCT_CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat;
+                const Icon = CATEGORY_ICONS[cat] || LayoutGrid;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`flex w-full flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition sm:flex-row sm:gap-3 sm:px-3 sm:py-2.5 sm:text-left ${
+                      active
+                        ? 'bg-navy font-bold text-gold-light shadow-sm'
+                        : 'border border-gray-100 bg-cream/60 font-semibold text-navy hover:border-gold/50 hover:bg-gold-soft'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 sm:h-5 sm:w-5 ${
+                        active ? 'text-gold-light' : 'text-gold-dark'
+                      }`}
+                    />
+                    <span className="text-[9.5px] leading-tight sm:text-sm">{cat}</span>
+                  </button>
+                );
+              })}
             </div>
           </aside>
 
-          {/* Search, Filters & Product Grid */}
-          <div className="lg:col-span-9">
+          {/* Right Column: Search, Filters & Product Grid */}
+          <div className="min-w-0 flex-1">
             {/* Search & Filter Bar */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-2xl border border-gray-200 bg-white p-2.5 shadow-sm sm:p-4">
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 sm:h-4 sm:w-4" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search for bathroom products..."
-                  className="w-full rounded-lg border border-gray-200 bg-cream py-2.5 pl-10 pr-4 text-sm text-navy focus:border-gold focus:outline-none"
+                  className="w-full rounded-full border border-gray-200 bg-cream py-1.5 pl-8 pr-3 text-xs text-navy focus:border-gold focus:outline-none sm:py-2.5 sm:pl-10 sm:text-sm"
                 />
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2.5">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy focus:border-gold focus:outline-none"
+                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  <option value="featured">Sort By: Featured</option>
+                  <option value="featured">Sort By</option>
                   <option value="price-asc">Price: Low to High</option>
                   <option value="price-desc">Price: High to Low</option>
-                  <option value="rating">Customer Rating</option>
+                  <option value="rating">Top Rated</option>
                 </select>
 
                 <select
                   value={selectedBrand}
                   onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy focus:border-gold focus:outline-none"
+                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   {brands.map((b) => (
                     <option key={b} value={b}>
-                      Brand: {b}
+                      {b === 'All' ? 'Brand' : b}
                     </option>
                   ))}
                 </select>
@@ -193,9 +198,9 @@ export const ProductsPage: React.FC = () => {
                 <select
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy focus:border-gold focus:outline-none"
+                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  <option value={60000}>Price: All</option>
+                  <option value={60000}>Price</option>
                   <option value={5000}>Under ₹5,000</option>
                   <option value={15000}>Under ₹15,000</option>
                   <option value={25000}>Under ₹25,000</option>
@@ -209,35 +214,33 @@ export const ProductsPage: React.FC = () => {
                     setMaxPrice(60000);
                     setSortBy('featured');
                   }}
-                  className="ml-auto flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold-soft px-3 py-1.5 text-xs font-bold text-navy hover:bg-gold/20"
+                  className="ml-auto flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2.5 py-1 text-[10px] font-bold text-navy hover:bg-gold/20 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  <span>Reset Filter</span>
+                  <SlidersHorizontal className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  <span>Filter</span>
                 </button>
               </div>
             </div>
 
             {/* Product Grid */}
             {filteredProducts.length === 0 ? (
-              <div className="mt-6 rounded-2xl bg-white p-10 text-center shadow-sm">
-                <p className="font-serif text-lg font-bold text-navy">
+              <div className="mt-4 rounded-2xl bg-white p-8 text-center shadow-sm">
+                <p className="font-serif text-base font-bold text-navy sm:text-lg">
                   No matching products found
                 </p>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                   Try clearing filters or searching a different keyword.
                 </p>
               </div>
             ) : (
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-3">
-                {filteredProducts.map((prod) => {
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-4 xl:grid-cols-3">
+                {filteredProducts.map((prod, idx) => {
                   const isWished = wishlist.includes(prod.id);
                   return (
-                    <div
-                      key={prod.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
-                    >
+                    <Reveal key={prod.id} variant="zoom-in" delay={idx * 45} className="flex">
+                      <div className="glass-card flex w-full flex-col justify-between overflow-hidden rounded-xl transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:rounded-2xl">
                       <div>
-                        <div className="relative aspect-square overflow-hidden bg-cream">
+                        <div className="relative aspect-[4/3] overflow-hidden bg-cream sm:aspect-square">
                           <img
                             src={prod.image}
                             alt={prod.name}
@@ -247,48 +250,48 @@ export const ProductsPage: React.FC = () => {
                           <button
                             onClick={() => toggleWishlist(prod.id)}
                             aria-label="Wishlist"
-                            className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm hover:text-rose-500"
+                            className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm hover:text-rose-500 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8"
                           >
                             <Heart
-                              className={`h-4 w-4 ${
+                              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
                                 isWished ? 'fill-rose-500 text-rose-500' : ''
                               }`}
                             />
                           </button>
                         </div>
 
-                        <div className="p-2.5 sm:p-3.5">
+                        <div className="p-2 sm:p-3.5">
                           <h3
                             onClick={() => setSelectedProductModal(prod)}
-                            className="line-clamp-2 cursor-pointer text-xs font-bold text-navy hover:text-gold-dark sm:text-sm"
+                            className="line-clamp-2 cursor-pointer text-[10.5px] font-bold leading-tight text-navy hover:text-gold-dark sm:text-sm"
                           >
                             {prod.name}
                           </h3>
 
-                          <div className="mt-1.5 flex items-center gap-1 text-[11px] sm:text-xs">
-                            <Star className="h-3.5 w-3.5 fill-gold text-gold" />
+                          <div className="mt-1 flex items-center gap-0.5 text-[9.5px] sm:gap-1 sm:text-xs">
+                            <Star className="h-3 w-3 fill-gold text-gold sm:h-3.5 sm:w-3.5" />
                             <span className="font-bold text-navy">{prod.rating}</span>
-                            <span className="text-gray-500">
+                            <span className="truncate text-gray-500">
                               ({prod.reviewsCount} Reviews)
                             </span>
                           </div>
 
-                          <div className="mt-2">
-                            <div className="flex flex-wrap items-baseline gap-1">
-                              <span className="text-sm font-bold text-navy sm:text-base">
+                          <div className="mt-1.5">
+                            <div className="flex flex-wrap items-baseline gap-0.5 sm:gap-1">
+                              <span className="text-xs font-bold text-navy sm:text-base">
                                 ₹{prod.price.toLocaleString('en-IN')}
                                 {prod.unitLabel || ''}
                               </span>
-                              <span className="text-[10px] font-medium text-gray-500 sm:text-xs">
+                              <span className="text-[9px] font-medium text-gray-500 sm:text-xs">
                                 + GST
                               </span>
                             </div>
 
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                              <span className="text-[11px] text-gray-400 line-through">
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                              <span className="text-[9.5px] text-gray-400 line-through sm:text-[11px]">
                                 ₹{prod.originalPrice.toLocaleString('en-IN')}
                               </span>
-                              <span className="gold-gradient rounded px-1.5 py-0.5 text-[10px] font-bold text-navy">
+                              <span className="gold-gradient rounded px-1 py-0.5 text-[8.5px] font-bold text-navy sm:px-1.5 sm:text-[10px]">
                                 {prod.discountPercent}% OFF
                               </span>
                             </div>
@@ -296,12 +299,12 @@ export const ProductsPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 border-t border-gray-100 p-2 sm:gap-2 sm:p-3">
+                      <div className="flex items-center gap-1 border-t border-gray-100 p-1.5 sm:gap-2 sm:p-3">
                         <button
                           onClick={() => addToCart(prod)}
-                          className="flex h-8 flex-[1.35] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-1.5 text-[9.5px] font-bold text-navy transition hover:border-navy hover:bg-gray-50 sm:h-9 sm:flex-1 sm:text-xs"
+                          className="flex h-7 flex-[1.35] items-center justify-center gap-0.5 whitespace-nowrap rounded-md border border-gray-300 bg-white px-1 text-[8.5px] font-bold text-navy transition hover:border-navy hover:bg-gray-50 sm:h-9 sm:flex-1 sm:gap-1 sm:rounded-lg sm:text-xs"
                         >
-                          <ShoppingCart className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                          <ShoppingCart className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                           <span>Add to Cart</span>
                         </button>
                         <button
@@ -309,12 +312,13 @@ export const ProductsPage: React.FC = () => {
                             addToCart(prod);
                             navigate('cart');
                           }}
-                          className="flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-navy px-1.5 text-[9.5px] font-bold text-white transition hover:bg-navy-light sm:h-9 sm:text-xs"
+                          className="flex h-7 flex-1 items-center justify-center whitespace-nowrap rounded-md bg-navy px-1 text-[8.5px] font-bold text-white transition hover:bg-navy-light sm:h-9 sm:rounded-lg sm:text-xs"
                         >
                           Buy Now
                         </button>
                       </div>
-                    </div>
+                      </div>
+                    </Reveal>
                   );
                 })}
               </div>

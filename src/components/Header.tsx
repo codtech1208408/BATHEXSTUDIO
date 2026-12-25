@@ -31,7 +31,8 @@ export const Header: React.FC = () => {
   const navLinks: { label: string; route: PageRoute; hasDropdown?: boolean }[] = [
     { label: 'Home', route: 'home' },
     { label: 'Products', route: 'products', hasDropdown: true },
-    { label: 'Services', route: 'services' },
+    { label: 'Packages', route: 'services' },
+    { label: 'How It Works', route: 'how-it-works' },
     { label: 'Gallery', route: 'gallery' },
     { label: 'About Us', route: 'about' },
     { label: 'FAQs', route: 'faqs' },

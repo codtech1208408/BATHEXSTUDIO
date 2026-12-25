@@ -13,6 +13,7 @@ import {
   Target,
   Users,
 } from 'lucide-react';
+import { Reveal } from '../components/Reveal';
 import { useApp } from '../context/AppContext';
 
 export const AboutPage: React.FC = () => {
@@ -68,7 +69,8 @@ export const AboutPage: React.FC = () => {
 
       {/* Our Story */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-card md:grid-cols-12">
+        <Reveal variant="fade-up">
+          <div className="glass-card grid grid-cols-1 items-center gap-6 rounded-2xl p-6 md:grid-cols-12">
           <div className="flex flex-col items-center justify-center rounded-xl bg-navy p-8 md:col-span-5">
             <div className="rounded-xl bg-white p-4 shadow-lg">
               <img
@@ -92,25 +94,25 @@ export const AboutPage: React.FC = () => {
               implementation, ensuring quality, style and long-lasting performance.
             </p>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* Company Statistics */}
       <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {stats.map((s) => {
+          {stats.map((s, idx) => {
             const Icon = s.icon;
             return (
-              <div
-                key={s.label}
-                className="flex flex-col items-center rounded-2xl border border-gray-200 bg-white p-5 text-center shadow-sm"
-              >
-                <Icon className="h-7 w-7 text-gold-dark" />
-                <div className="mt-2 font-serif text-2xl font-bold text-navy">
-                  {s.value}
+              <Reveal key={s.label} variant="zoom-in" delay={idx * 80}>
+                <div className="glass-card flex flex-col items-center rounded-2xl p-5 text-center transition duration-300 hover:-translate-y-1">
+                  <Icon className="h-7 w-7 text-gold-dark" />
+                  <div className="mt-2 font-serif text-2xl font-bold text-navy">
+                    {s.value}
+                  </div>
+                  <div className="text-xs font-medium text-gray-500">{s.label}</div>
                 </div>
-                <div className="text-xs font-medium text-gray-500">{s.label}</div>
-              </div>
+              </Reveal>
             );
           })}
         </div>
@@ -119,34 +121,38 @@ export const AboutPage: React.FC = () => {
       {/* Our Vision & Our Mission */}
       <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <div className="navy-gradient rounded-2xl p-6 text-white shadow-card sm:p-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-white/10 text-gold">
-                <Eye className="h-5 w-5" />
+          <Reveal variant="slide-left">
+            <div className="glass-navy h-full rounded-2xl p-6 text-white shadow-card sm:p-8">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-white/10 text-gold">
+                  <Eye className="h-5 w-5" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-gold-light">
+                  Our Vision
+                </h2>
               </div>
-              <h2 className="font-serif text-2xl font-bold text-gold-light">
-                Our Vision
-              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-white/85 sm:text-base">
+                To be a leading and trusted bathroom solutions brand, known for innovative
+                designs, premium quality and exceptional customer experience.
+              </p>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-white/85 sm:text-base">
-              To be a leading and trusted bathroom solutions brand, known for innovative
-              designs, premium quality and exceptional customer experience.
-            </p>
-          </div>
+          </Reveal>
 
-          <div className="rounded-2xl border border-gold/30 bg-white p-6 text-navy shadow-card sm:p-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gold-soft text-gold-dark">
-                <Target className="h-5 w-5" />
+          <Reveal variant="slide-right">
+            <div className="glass-card h-full rounded-2xl p-6 text-navy sm:p-8">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gold-soft text-gold-dark">
+                  <Target className="h-5 w-5" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-navy">Our Mission</h2>
               </div>
-              <h2 className="font-serif text-2xl font-bold text-navy">Our Mission</h2>
+              <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">
+                To deliver stylish, durable and cost-effective bathroom spaces through
+                expert design, quality materials and professional execution, making luxury
+                bathrooms accessible to more homes and businesses.
+              </p>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">
-              To deliver stylish, durable and cost-effective bathroom spaces through
-              expert design, quality materials and professional execution, making luxury
-              bathrooms accessible to more homes and businesses.
-            </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 

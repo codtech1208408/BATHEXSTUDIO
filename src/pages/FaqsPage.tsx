@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Reveal } from '../components/Reveal';
 import { useApp } from '../context/AppContext';
 import { FAQS } from '../data/siteData';
 
@@ -21,13 +22,11 @@ export const FaqsPage: React.FC = () => {
         </div>
 
         <div className="mt-8 space-y-3">
-          {FAQS.map((faq) => {
+          {FAQS.map((faq, idx) => {
             const isOpen = openId === faq.id;
             return (
-              <div
-                key={faq.id}
-                className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
-              >
+              <Reveal key={faq.id} variant="fade-up" delay={idx * 60}>
+                <div className="glass-card overflow-hidden rounded-2xl transition hover:border-gold/60">
                 <button
                   onClick={() => setOpenId(isOpen ? '' : faq.id)}
                   className="flex w-full items-center justify-between gap-4 p-5 text-left"
@@ -51,7 +50,8 @@ export const FaqsPage: React.FC = () => {
                     {faq.answer}
                   </div>
                 )}
-              </div>
+                </div>
+              </Reveal>
             );
           })}
         </div>

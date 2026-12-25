@@ -9,7 +9,7 @@ export const MobileBottomNav: React.FC = () => {
   const tabs: { label: string; route: PageRoute; icon: React.ReactNode }[] = [
     { label: 'Home', route: 'home', icon: <Home className="h-5 w-5" /> },
     { label: 'Products', route: 'products', icon: <LayoutGrid className="h-5 w-5" /> },
-    { label: 'Services', route: 'services', icon: <Wrench className="h-5 w-5" /> },
+    { label: 'Packages', route: 'services', icon: <Wrench className="h-5 w-5" /> },
     { label: 'Gallery', route: 'gallery', icon: <Image className="h-5 w-5" /> },
     { label: 'About Us', route: 'about', icon: <Info className="h-5 w-5" /> },
   ];

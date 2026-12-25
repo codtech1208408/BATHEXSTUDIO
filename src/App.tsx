@@ -17,6 +17,7 @@ import { ContactPage } from './pages/ContactPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
+import { HowItWorksPage } from './pages/HowItWorksPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -52,6 +53,8 @@ const MainShell: React.FC = () => {
         return <ProductsPage />;
       case 'services':
         return <ServicesPage />;
+      case 'how-it-works':
+        return <HowItWorksPage />;
       case 'gallery':
         return <GalleryPage />;
       case 'about':
