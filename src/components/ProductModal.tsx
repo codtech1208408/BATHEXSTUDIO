@@ -165,53 +165,58 @@ export const ProductModal: React.FC = () => {
             </div>
 
             {/* Quantity + Actions */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <div className="flex items-center rounded-lg border border-gray-300">
+            <div className="mt-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center rounded-lg border border-gray-300">
+                  <button
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="p-2.5 text-navy hover:bg-gray-100"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="px-4 text-sm font-bold text-navy">{qty}</span>
+                  <button
+                    onClick={() => setQty((q) => q + 1)}
+                    className="p-2.5 text-navy hover:bg-gray-100"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
                 <button
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="p-2 text-navy hover:bg-gray-100"
+                  onClick={() => toggleWishlist(prod.id)}
+                  aria-label="Toggle wishlist"
+                  className={`flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-xs font-semibold ${
+                    isWishlisted
+                      ? 'border-rose-300 bg-rose-50 text-rose-600'
+                      : 'border-gray-200 text-gray-600 hover:text-rose-500'
+                  }`}
                 >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="px-3 text-sm font-bold text-navy">{qty}</span>
-                <button
-                  onClick={() => setQty((q) => q + 1)}
-                  className="p-2 text-navy hover:bg-gray-100"
-                >
-                  <Plus className="h-4 w-4" />
+                  <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-rose-500' : ''}`} />
+                  <span>{isWishlisted ? 'Wishlisted' : 'Wishlist'}</span>
                 </button>
               </div>
 
-              <button
-                onClick={() => addToCart(prod, qty, currentSize, currentColor)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-navy bg-white px-4 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                <span>Add to Cart</span>
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => addToCart(prod, qty, currentSize, currentColor)}
+                  className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-navy bg-white px-4 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
+                >
+                  <ShoppingCart className="h-4 w-4 shrink-0" />
+                  <span>Add to Cart</span>
+                </button>
 
-              <button
-                onClick={() => {
-                  addToCart(prod, qty, currentSize, currentColor);
-                  setSelectedProductModal(null);
-                  navigate('cart');
-                }}
-                className="gold-gradient gold-gradient-hover flex-1 rounded-lg px-4 py-2.5 text-sm font-bold text-navy shadow-gold"
-              >
-                Buy Now
-              </button>
-
-              <button
-                onClick={() => toggleWishlist(prod.id)}
-                aria-label="Toggle wishlist"
-                className={`rounded-lg border p-2.5 ${
-                  isWishlisted
-                    ? 'border-rose-300 bg-rose-50 text-rose-600'
-                    : 'border-gray-200 text-gray-500 hover:text-rose-500'
-                }`}
-              >
-                <Heart className={`h-5 w-5 ${isWishlisted ? 'fill-rose-500' : ''}`} />
-              </button>
+                <button
+                  onClick={() => {
+                    addToCart(prod, qty, currentSize, currentColor);
+                    setSelectedProductModal(null);
+                    navigate('cart');
+                  }}
+                  className="gold-gradient gold-gradient-hover flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-bold text-navy shadow-gold"
+                >
+                  Buy Now →
+                </button>
+              </div>
             </div>
 
             {/* Specifications */}
