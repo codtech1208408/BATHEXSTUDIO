@@ -87,36 +87,38 @@ export const ProductsPage: React.FC = () => {
     <div className="bg-cream pb-12">
       {/* Hero Banner matching reference */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <img
-          src="/images/prod-mirror.png"
-          alt="Bathroom Products"
-          className="absolute inset-0 h-full w-full object-cover object-right opacity-85"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/20" />
-        <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-          <div className="max-w-lg">
-            <h1 className="font-serif text-2xl font-bold sm:text-4xl">
+        <div className="mx-auto grid max-w-7xl grid-cols-12 items-stretch">
+          <div className="relative z-10 col-span-7 flex flex-col justify-center px-4 py-6 sm:px-6 sm:py-10">
+            <h1 className="font-serif text-xl font-bold sm:text-4xl">
               Bathroom Products
             </h1>
-            <p className="mt-1.5 text-xs leading-snug text-white/90 sm:mt-2 sm:text-base">
+            <p className="mt-1 text-[10.5px] leading-snug text-white/90 sm:mt-2 sm:text-base">
               Premium Sanitaryware, Fittings &amp; Accessories for Modern Bathrooms
             </p>
+          </div>
+          <div className="relative col-span-5 min-h-[110px] sm:min-h-[175px]">
+            <img
+              src="/images/prod-mirror.png"
+              alt="Bathroom Products"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/35 to-transparent" />
           </div>
         </div>
       </section>
 
-      {/* Product Benefits Bar */}
-      <section className="border-b border-gray-200 bg-white py-2.5 sm:py-3.5">
-        <div className="mx-auto grid max-w-7xl grid-cols-4 gap-1.5 px-2 sm:gap-4 sm:px-6">
+      {/* Floating Product Benefits Bar */}
+      <section className="relative z-10 mx-auto -mt-3 max-w-7xl px-2 sm:-mt-4 sm:px-6">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-gray-200 bg-white px-2 py-2.5 shadow-sm sm:gap-4 sm:px-6 sm:py-3.5">
           {benefits.map((b) => {
             const Icon = b.icon;
             return (
               <div
                 key={b.label}
-                className="flex flex-col items-center justify-center gap-1 text-center sm:flex-row sm:gap-2 sm:text-left"
+                className="flex items-center justify-center gap-1 text-left sm:gap-2"
               >
                 <Icon className="h-4 w-4 shrink-0 text-gold-dark sm:h-5 sm:w-5" />
-                <span className="text-[9.5px] font-bold leading-tight text-navy sm:text-sm">
+                <span className="text-[8.5px] font-bold leading-tight text-navy sm:text-sm">
                   {b.label}
                 </span>
               </div>
@@ -171,22 +173,22 @@ export const ProductsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2.5">
+              <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto sm:mt-3 sm:gap-2.5">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <option value="featured">Sort By</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
+                  <option value="price-asc">Price: Low</option>
+                  <option value="price-desc">Price: High</option>
                   <option value="rating">Top Rated</option>
                 </select>
 
                 <select
                   value={selectedBrand}
                   onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   {brands.map((b) => (
                     <option key={b} value={b}>
@@ -198,12 +200,12 @@ export const ProductsPage: React.FC = () => {
                 <select
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-1 text-[9.5px] font-semibold text-navy focus:border-gold focus:outline-none sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <option value={60000}>Price</option>
-                  <option value={5000}>Under ₹5,000</option>
-                  <option value={15000}>Under ₹15,000</option>
-                  <option value={25000}>Under ₹25,000</option>
+                  <option value={5000}>≤ ₹5,000</option>
+                  <option value={15000}>≤ ₹15,000</option>
+                  <option value={25000}>≤ ₹25,000</option>
                 </select>
 
                 <button
@@ -214,7 +216,7 @@ export const ProductsPage: React.FC = () => {
                     setMaxPrice(60000);
                     setSortBy('featured');
                   }}
-                  className="ml-auto flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2.5 py-1 text-[10px] font-bold text-navy hover:bg-gold/20 sm:px-3 sm:py-1.5 sm:text-xs"
+                  className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2 py-1 text-[9.5px] font-bold text-navy hover:bg-gold/20 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
                   <SlidersHorizontal className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   <span>Filter</span>
