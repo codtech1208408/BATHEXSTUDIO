@@ -61,7 +61,7 @@ export const ServicesPage: React.FC = () => {
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 -left-1 h-full w-24 sm:w-40"
+              className="pointer-events-none absolute inset-y-0 left-0 h-full w-28 sm:w-44"
             >
               <defs>
                 <linearGradient id="packagesGoldArc" x1="0" y1="0" x2="1" y2="1">
@@ -70,12 +70,10 @@ export const ServicesPage: React.FC = () => {
                   <stop offset="100%" stopColor="#A67C23" />
                 </linearGradient>
               </defs>
-              <path d="M0,0 L74,0 C52,54 22,86 0,100 Z" fill="#0B1A33" />
+              <path d="M0,0 L76,0 C56,52 26,84 0,100 Z" fill="#0B1A33" />
               <path
-                d="M74,0 C52,54 22,86 0,100"
-                fill="none"
-                stroke="url(#packagesGoldArc)"
-                strokeWidth="6"
+                d="M76,0 C56,52 26,84 0,100 C32,86 64,54 83,0 Z"
+                fill="url(#packagesGoldArc)"
               />
             </svg>
           </div>
