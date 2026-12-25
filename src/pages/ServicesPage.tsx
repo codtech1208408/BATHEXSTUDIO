@@ -42,11 +42,11 @@ export const ServicesPage: React.FC = () => {
       {/* Curved Navy & Gold Hero Banner matching reference */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-12 items-stretch">
-          <div className="relative z-10 col-span-6 flex flex-col justify-center px-4 py-6 sm:col-span-7 sm:px-8 sm:py-10">
-            <h1 className="font-serif text-2xl font-bold sm:text-4xl">
+          <div className="relative z-10 col-span-6 flex flex-col justify-center bg-navy px-3.5 py-6 sm:col-span-6 sm:px-8 sm:py-10">
+            <h1 className="whitespace-nowrap font-serif text-xl font-bold sm:text-4xl">
               Our <span className="text-gold-light">Packages</span>
             </h1>
-            <p className="mt-1.5 max-w-md text-[11px] leading-snug text-white/90 sm:mt-2 sm:text-base">
+            <p className="mt-1.5 max-w-md text-[10.5px] leading-snug text-white/90 sm:mt-2 sm:text-base">
               End-to-End Bathroom Solutions from Design to Execution
             </p>
           </div>
@@ -129,14 +129,14 @@ export const ServicesPage: React.FC = () => {
                 )}
 
                 <img
-                  src={pkg.image}
+                  src={pkg.id === 'classic' ? '/images/gallery-4-after.png' : pkg.image}
                   alt={pkg.name}
                   className="h-20 w-full object-cover sm:h-44"
                 />
 
                 {/* Dark Navy Title Strip */}
                 <div className="bg-navy px-1 py-1.5 text-center text-white sm:px-3 sm:py-2.5">
-                  <h3 className="truncate font-serif text-[10.5px] font-bold sm:text-xl">
+                  <h3 className="whitespace-nowrap font-serif text-[9.5px] font-bold sm:text-xl">
                     {pkg.name}
                   </h3>
                 </div>
@@ -216,12 +216,13 @@ export const ServicesPage: React.FC = () => {
       {/* Consultation Banner matching reference */}
       <section className="mx-auto mt-5 max-w-7xl px-2.5 sm:mt-8 sm:px-6">
         <div className="relative grid grid-cols-12 items-center overflow-hidden rounded-2xl bg-navy text-white shadow-card">
-          <div className="col-span-5 h-28 sm:h-40">
+          <div className="relative col-span-5 h-28 sm:h-40">
             <img
               src="/images/prod-basin.png"
               alt="Book Consultation"
               className="h-full w-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-navy/30 to-navy" />
           </div>
           <div className="col-span-7 p-3 text-center sm:p-6 sm:text-left">
             <h2 className="font-serif text-xs font-bold leading-tight sm:text-2xl">
