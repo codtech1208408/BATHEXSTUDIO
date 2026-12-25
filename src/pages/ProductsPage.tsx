@@ -130,9 +130,9 @@ export const ProductsPage: React.FC = () => {
 
       {/* Main Content: Left Category Sidebar (mobile & desktop) + Right Grid */}
       <div className="mx-auto mt-4 max-w-7xl px-2 sm:mt-6 sm:px-6">
-        <div className="flex items-start gap-2.5 sm:gap-6">
+        <div className="flex items-start gap-2 sm:gap-6">
           {/* Left Category Sidebar */}
-          <aside className="w-[88px] shrink-0 sm:w-56 lg:w-64">
+          <aside className="w-[78px] shrink-0 sm:w-56 lg:w-64">
             <div className="sticky top-16 space-y-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-card sm:top-36 sm:p-3">
               {PRODUCT_CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat;
@@ -245,7 +245,7 @@ export const ProductsPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-4 xl:grid-cols-3">
+              <div className="mt-3 grid grid-cols-2 gap-1.5 sm:mt-5 sm:gap-4 xl:grid-cols-3">
                 {filteredProducts.map((prod, idx) => {
                   const isWished = wishlist.includes(prod.id);
                   return (
@@ -314,7 +314,7 @@ export const ProductsPage: React.FC = () => {
                       <div className="flex items-center gap-1 border-t border-gray-100 p-1.5 sm:gap-2 sm:p-3">
                         <button
                           onClick={() => addToCart(prod)}
-                          className="flex h-7 flex-[1.35] items-center justify-center gap-0.5 whitespace-nowrap rounded-md border border-gray-300 bg-white px-1 text-[8.5px] font-bold text-navy transition hover:border-navy hover:bg-gray-50 sm:h-9 sm:flex-1 sm:gap-1 sm:rounded-lg sm:text-xs"
+                          className="flex h-7 min-w-0 flex-[1.2] items-center justify-center gap-0.5 whitespace-nowrap rounded-md border border-gray-300 bg-white px-1 text-[8px] font-semibold text-navy transition hover:border-navy hover:bg-gray-50 sm:h-9 sm:flex-1 sm:gap-1 sm:rounded-lg sm:text-xs sm:font-bold"
                         >
                           <ShoppingCart className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                           <span>Add to Cart</span>
@@ -324,7 +324,7 @@ export const ProductsPage: React.FC = () => {
                             addToCart(prod);
                             navigate('cart');
                           }}
-                          className="flex h-7 flex-1 items-center justify-center whitespace-nowrap rounded-md bg-navy px-1 text-[8.5px] font-bold text-white transition hover:bg-navy-light sm:h-9 sm:rounded-lg sm:text-xs"
+                          className="flex h-7 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-md bg-navy px-1 text-[8px] font-semibold text-white transition hover:bg-navy-light sm:h-9 sm:rounded-lg sm:text-xs sm:font-bold"
                         >
                           Buy Now
                         </button>
