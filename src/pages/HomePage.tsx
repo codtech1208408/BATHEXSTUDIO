@@ -381,17 +381,17 @@ export const HomePage: React.FC = () => {
                       className="h-32 w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 sm:h-40"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/45 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 p-2.5 sm:p-3.5">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gold/60 bg-navy/90 text-gold sm:h-9 sm:w-9">
-                          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-1.5 p-2 sm:gap-2 sm:p-3.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-gold/60 bg-navy/90 text-gold sm:h-9 sm:w-9 sm:rounded-lg">
+                          <Icon className="h-3 w-3 sm:h-4 sm:w-4" />
                         </div>
-                        <span className="line-clamp-2 text-[10.5px] font-bold leading-tight text-white sm:text-sm">
+                        <span className="min-w-0 break-words text-[9.5px] font-bold leading-tight text-white sm:text-sm">
                           {srv.name}
                         </span>
                       </div>
-                      <span className="gold-gradient flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-navy shadow-gold transition group-hover:scale-110 sm:h-7 sm:w-7">
-                        <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                      <span className="gold-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-navy shadow-gold transition group-hover:scale-110 sm:h-7 sm:w-7">
+                        <ArrowRight className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
                       </span>
                     </div>
                   </button>
