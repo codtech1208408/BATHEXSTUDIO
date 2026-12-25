@@ -1,15 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
   Award,
+  Bath,
   CalendarCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Droplets,
+  HardHat,
   Headphones,
   Home,
+  Layers,
+  Lightbulb,
   MessageCircle,
+  PencilRuler,
   Phone,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -26,11 +34,17 @@ import {
   HERO_SLIDES,
   HOME_PRODUCT_CATEGORIES,
   RENOVATION_PACKAGES,
+  SERVICES,
   TESTIMONIALS,
 } from '../data/siteData';
 
 export const HomePage: React.FC = () => {
-  const { navigate, setSelectedPackageModal, setSelectedCategory } = useApp();
+  const {
+    navigate,
+    setSelectedPackageModal,
+    setSelectedServiceModal,
+    setSelectedCategory,
+  } = useApp();
   const [heroIndex, setHeroIndex] = useState(0);
   const [calcPkgId, setCalcPkgId] = useState('classic');
   const [worksOffset, setWorksOffset] = useState(0);
@@ -88,14 +102,14 @@ export const HomePage: React.FC = () => {
   ];
 
   const homeServices = [
-    { name: 'Bathroom Renovation', image: '/images/pkg-premium.png' },
-    { name: 'New Bathroom Construction', image: '/images/pkg-classic.png' },
-    { name: 'Remodelling & Upgrades', image: '/images/before-after-bath.png' },
-    { name: 'Tiling & Flooring', image: '/images/prod-tiles.png' },
-    { name: 'Plumbing & Fittings', image: '/images/prod-faucet.png' },
-    { name: 'Waterproofing Solutions', image: '/images/service-waterproofing.png' },
-    { name: 'Electrical & Lighting', image: '/images/prod-mirror.png' },
-    { name: 'Interior Designing', image: '/images/pkg-suite.png' },
+    { id: 'bathroom-renovation', name: 'Bathroom Renovation', image: '/images/pkg-premium.png', icon: Bath },
+    { id: 'new-construction', name: 'New Bathroom Construction', image: '/images/pkg-classic.png', icon: HardHat },
+    { id: 'remodelling-upgrades', name: 'Remodelling & Upgrades', image: '/images/before-after-bath.png', icon: RefreshCw },
+    { id: 'tiling-flooring', name: 'Tiling & Flooring', image: '/images/prod-tiles.png', icon: Layers },
+    { id: 'plumbing-fittings', name: 'Plumbing & Fittings', image: '/images/prod-faucet.png', icon: Wrench },
+    { id: 'waterproofing', name: 'Waterproofing Solutions', image: '/images/service-waterproofing.png', icon: Droplets },
+    { id: 'electrical-lighting', name: 'Electrical & Lighting', image: '/images/prod-mirror.png', icon: Lightbulb },
+    { id: 'interior-designing', name: 'Interior Designing', image: '/images/pkg-suite.png', icon: PencilRuler },
   ];
 
   const whyChooseSix = [
@@ -349,26 +363,41 @@ export const HomePage: React.FC = () => {
             <span className="hidden h-px w-16 bg-gold/50 sm:block" />
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-            {homeServices.map((srv, idx) => (
-              <Reveal key={srv.name} variant="fade-up" delay={idx * 60}>
-                <button
-                  onClick={() => navigate('services')}
-                  className="glass-card group flex h-full w-full flex-col items-center rounded-xl p-3.5 text-center transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-card"
-                >
-                  <div className="h-16 w-16 overflow-hidden rounded-xl border border-gold/40 bg-cream shadow-sm sm:h-18 sm:w-18">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {homeServices.map((srv, idx) => {
+              const Icon = srv.icon;
+              const matchedService = SERVICES.find((s) => s.id === srv.id);
+              return (
+                <Reveal key={srv.name} variant="fade-up" delay={idx * 60}>
+                  <button
+                    onClick={() =>
+                      matchedService ? setSelectedServiceModal(matchedService) : navigate('services')
+                    }
+                    className="group relative w-full overflow-hidden rounded-2xl border border-gold/25 bg-navy text-left shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                  >
                     <img
                       src={srv.image}
                       alt={srv.name}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                      className="h-32 w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 sm:h-40"
                     />
-                  </div>
-                  <span className="mt-2.5 text-xs font-semibold leading-snug text-navy">
-                    {srv.name}
-                  </span>
-                </button>
-              </Reveal>
-            ))}
+                    <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/45 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 p-2.5 sm:p-3.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gold/60 bg-navy/90 text-gold sm:h-9 sm:w-9">
+                          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        </div>
+                        <span className="line-clamp-2 text-[10.5px] font-bold leading-tight text-white sm:text-sm">
+                          {srv.name}
+                        </span>
+                      </div>
+                      <span className="gold-gradient flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-navy shadow-gold transition group-hover:scale-110 sm:h-7 sm:w-7">
+                        <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
