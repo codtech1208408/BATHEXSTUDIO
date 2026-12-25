@@ -20,7 +20,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <img
             src="/images/logo.png"
             alt="BX Bathex Studio"
-            className="h-[155%] w-full max-w-none object-cover object-top"
+            className="h-[172%] w-full max-w-none object-cover object-top"
           />
         </div>
         <div className="flex flex-col items-center leading-none">
@@ -53,7 +53,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <img
             src="/images/logo.png"
             alt="BX Bathex Studio"
-            className="h-[155%] w-full max-w-none object-cover object-top"
+            className="h-[172%] w-full max-w-none object-cover object-top"
           />
         </div>
         <div className="flex flex-col items-center leading-none">
