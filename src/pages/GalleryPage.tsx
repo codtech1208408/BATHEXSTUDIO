@@ -32,9 +32,9 @@ export const GalleryPage: React.FC = () => {
 
           <div className="relative col-span-7 h-full overflow-hidden">
             <img
-              src="/images/pkg-classic.png"
+              src="/images/gallery-hero.png"
               alt="Our Gallery"
-              className="h-full w-full object-cover object-[center_58%]"
+              className="h-full w-full object-cover object-center"
             />
             <svg
               viewBox="0 0 100 100"
