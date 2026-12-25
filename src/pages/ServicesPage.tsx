@@ -41,17 +41,17 @@ export const ServicesPage: React.FC = () => {
     <div className="bg-cream pb-12">
       {/* Curved Navy & Gold Hero Banner matching reference */}
       <section className="relative w-full overflow-hidden bg-navy text-white">
-        <div className="grid w-full grid-cols-12 items-stretch">
-          <div className="relative z-10 col-span-5 flex flex-col justify-center bg-navy py-5 pl-3.5 pr-1 sm:col-span-5 sm:py-12 sm:pl-10 lg:pl-16">
-            <h1 className="whitespace-nowrap font-serif text-lg font-bold sm:text-4xl lg:text-5xl">
+        <div className="grid h-[115px] w-full grid-cols-12 items-stretch sm:h-[165px]">
+          <div className="relative z-10 col-span-5 flex flex-col justify-center bg-navy py-3 pl-3.5 pr-1 sm:py-6 sm:pl-10 lg:pl-16">
+            <h1 className="whitespace-nowrap font-serif text-lg font-bold sm:text-3xl lg:text-4xl">
               Our <span className="text-gold-light">Packages</span>
             </h1>
-            <p className="mt-1.5 text-[10px] leading-snug text-white/90 sm:mt-2.5 sm:max-w-md sm:text-base">
+            <p className="mt-1 text-[10px] leading-snug text-white/90 sm:mt-2 sm:max-w-md sm:text-sm">
               End-to-End Bathroom Solutions from Design to Execution
             </p>
           </div>
 
-          <div className="relative col-span-7 min-h-[130px] sm:col-span-7 sm:min-h-[200px]">
+          <div className="relative col-span-7 h-full overflow-hidden">
             <img
               src="/images/pkg-suite.png"
               alt="Our Packages"
