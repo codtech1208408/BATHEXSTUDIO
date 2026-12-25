@@ -40,18 +40,18 @@ export const ServicesPage: React.FC = () => {
   return (
     <div className="bg-cream pb-12">
       {/* Curved Navy & Gold Hero Banner matching reference */}
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-12 items-stretch">
-          <div className="relative z-10 col-span-6 flex flex-col justify-center bg-navy px-3.5 py-6 sm:col-span-6 sm:px-8 sm:py-10">
-            <h1 className="whitespace-nowrap font-serif text-xl font-bold sm:text-4xl">
+      <section className="relative w-full overflow-hidden bg-navy text-white">
+        <div className="grid w-full grid-cols-12 items-stretch">
+          <div className="relative z-10 col-span-6 flex flex-col justify-center bg-navy px-3.5 py-6 sm:px-10 sm:py-12 lg:pl-16">
+            <h1 className="whitespace-nowrap font-serif text-xl font-bold sm:text-4xl lg:text-5xl">
               Our <span className="text-gold-light">Packages</span>
             </h1>
-            <p className="mt-1.5 max-w-md text-[10.5px] leading-snug text-white/90 sm:mt-2 sm:text-base">
+            <p className="mt-1.5 max-w-md text-[10.5px] leading-snug text-white/90 sm:mt-2.5 sm:text-base">
               End-to-End Bathroom Solutions from Design to Execution
             </p>
           </div>
 
-          <div className="relative col-span-6 min-h-[125px] sm:col-span-6 sm:min-h-[190px]">
+          <div className="relative col-span-6 min-h-[125px] sm:min-h-[200px]">
             <img
               src="/images/pkg-suite.png"
               alt="Our Packages"
@@ -61,7 +61,7 @@ export const ServicesPage: React.FC = () => {
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 h-full w-28 sm:w-44"
+              className="pointer-events-none absolute inset-y-0 left-0 h-full w-28 sm:w-48"
             >
               <defs>
                 <linearGradient id="packagesGoldArc" x1="0" y1="0" x2="1" y2="1">
@@ -70,9 +70,9 @@ export const ServicesPage: React.FC = () => {
                   <stop offset="100%" stopColor="#A67C23" />
                 </linearGradient>
               </defs>
-              <path d="M0,0 L76,0 C56,52 26,84 0,100 Z" fill="#0B1A33" />
+              <path d="M0,0 L86,0 C74,48 44,82 0,100 Z" fill="#0B1A33" />
               <path
-                d="M76,0 C56,52 26,84 0,100 C32,86 64,54 83,0 Z"
+                d="M86,0 C74,48 44,82 0,100 L18,100 C54,80 78,45 86,0 Z"
                 fill="url(#packagesGoldArc)"
               />
             </svg>
