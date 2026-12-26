@@ -156,8 +156,9 @@ export const ServicesPage: React.FC = () => {
                         / Sq. Ft.
                       </span>
                     </div>
-                    <p className="text-[7.5px] text-gray-500 sm:text-xs">
-                      + GST (Starting Price)
+                    <p className="text-[7.5px] text-gray-500 sm:text-xs">+ GST</p>
+                    <p className="text-[7.5px] font-medium text-gray-600 sm:text-xs">
+                      Starting Price for 4&apos; x 7&apos;
                     </p>
 
                     <ul className="mt-2 space-y-1 text-left sm:mt-4 sm:space-y-2">
