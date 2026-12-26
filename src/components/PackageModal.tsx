@@ -114,7 +114,7 @@ export const PackageModal: React.FC<{ onCalculateCost?: (pkgId: string) => void 
                   ₹{pkg.pricePerSqFt.toLocaleString('en-IN')}
                 </span>
                 <span className="text-sm font-medium text-gray-600">
-                  / Sq. Ft. + GST
+                  / Sq. Ft. + GST · Starting Price
                 </span>
               </div>
               <p className="mt-0.5 text-xs font-medium text-gray-600">

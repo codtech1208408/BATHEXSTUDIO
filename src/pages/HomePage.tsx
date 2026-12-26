@@ -281,7 +281,7 @@ export const HomePage: React.FC = () => {
                         isPopular ? 'text-white/70' : 'text-gray-500'
                       }`}
                     >
-                      + GST
+                      + GST · Starting Price
                     </p>
                     <p
                       className={`mt-0.5 text-xs font-medium ${

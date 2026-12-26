@@ -105,83 +105,93 @@ export const ServicesPage: React.FC = () => {
         </Reveal>
       </section>
 
-      {/* Our Packages — 3-column comparison matching reference */}
-      <section className="mx-auto mt-6 max-w-7xl px-2 sm:mt-10 sm:px-6">
+      {/* Our Packages — Same cards & design as Home Page */}
+      <section className="mx-auto mt-6 max-w-7xl px-4 sm:mt-10 sm:px-6">
         <div className="flex items-center justify-center gap-3 sm:gap-4">
           <span className="h-px w-10 bg-gold/60 sm:w-16" />
-          <h2 className="text-center font-serif text-xl font-bold text-navy sm:text-3xl">
-            Our Packages
+          <h2 className="text-center font-serif text-2xl font-bold text-navy sm:text-3xl">
+            Our Bathroom Renovation Packages
           </h2>
           <span className="h-px w-10 bg-gold/60 sm:w-16" />
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-1.5 sm:mt-6 sm:gap-5">
-          {RENOVATION_PACKAGES.map((pkg) => {
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {RENOVATION_PACKAGES.map((pkg, idx) => {
             const isPopular = pkg.id === 'premium';
             return (
-              <div
-                key={pkg.id}
-                className={`relative flex flex-col overflow-hidden rounded-xl border bg-white text-navy sm:rounded-2xl ${
-                  isPopular
-                    ? 'border-2 border-gold shadow-xl'
-                    : 'border-gray-200 shadow-card'
-                }`}
-              >
-                {pkg.badge && (
-                  <div className="gold-gradient absolute left-1/2 top-1.5 z-10 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[8px] font-bold text-navy shadow sm:top-3 sm:px-3 sm:text-xs">
-                    👑 {pkg.badge}
-                  </div>
-                )}
-
-                <img
-                  src={pkg.id === 'classic' ? '/images/gallery-4-after.png' : pkg.image}
-                  alt={pkg.name}
-                  className="h-20 w-full object-cover sm:h-44"
-                />
-
-                {/* Dark Navy Title Strip */}
-                <div className="bg-navy px-1 py-1.5 text-center text-white sm:px-3 sm:py-2.5">
-                  <h3 className="whitespace-nowrap font-serif text-[9.5px] font-bold sm:text-xl">
-                    {pkg.name}
-                  </h3>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-2 text-center sm:p-5">
-                  <div>
-                    <div className="flex flex-wrap items-baseline justify-center gap-0.5">
-                      <span className="text-sm font-bold text-gold-dark sm:text-2xl">
-                        ₹{pkg.pricePerSqFt.toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-[8.5px] font-semibold text-navy sm:text-xs">
-                        / Sq. Ft.
-                      </span>
+              <Reveal key={pkg.id} variant="fade-up" delay={idx * 120} className="flex">
+                <div
+                  className={`relative flex w-full flex-col overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1.5 ${
+                    isPopular
+                      ? 'glass-navy animate-pulse-gold border-gold text-white shadow-xl'
+                      : 'glass-card border-gray-200 text-navy'
+                  }`}
+                >
+                  {pkg.badge && (
+                    <div className="gold-gradient absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full px-3.5 py-1 text-xs font-bold text-navy shadow-md">
+                      ★ {pkg.badge}
                     </div>
-                    <p className="text-[7.5px] text-gray-500 sm:text-xs">+ GST</p>
-                    <p className="text-[7.5px] font-medium text-gray-600 sm:text-xs">
-                      Starting Price for 4&apos; x 7&apos;
-                    </p>
+                  )}
 
-                    <ul className="mt-2 space-y-1 text-left sm:mt-4 sm:space-y-2">
-                      {pkg.highlights.map((h) => (
-                        <li
-                          key={h}
-                          className="flex items-start gap-1 text-[8.5px] leading-tight text-navy sm:gap-2 sm:text-xs"
-                        >
-                          <Check className="mt-0.5 h-2.5 w-2.5 shrink-0 text-gold-dark sm:h-4 sm:w-4" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="h-48 w-full overflow-hidden">
+                    <img
+                      src={pkg.image}
+                      alt={pkg.name}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                    />
                   </div>
 
-                  <button
-                    onClick={() => setSelectedPackageModal(pkg)}
-                    className="gold-gradient gold-gradient-hover mt-3 w-full whitespace-nowrap rounded-full py-1.5 text-[9px] font-bold text-navy shadow-gold sm:mt-5 sm:py-2.5 sm:text-sm"
-                  >
-                    View Details →
-                  </button>
+                  <div className="flex flex-1 flex-col items-center justify-between p-6 text-center">
+                    <div>
+                      <h3 className="font-serif text-xl font-bold">{pkg.name}</h3>
+                      <div className="mt-2 flex items-baseline justify-center gap-1">
+                        <span
+                          className={`text-3xl font-bold ${
+                            isPopular ? 'text-gold-light' : 'text-gold-dark'
+                          }`}
+                        >
+                          ₹{pkg.pricePerSqFt.toLocaleString('en-IN')}
+                        </span>
+                        <span
+                          className={`text-sm font-medium ${
+                            isPopular ? 'text-white/80' : 'text-gray-600'
+                          }`}
+                        >
+                          / Sq. Ft.
+                        </span>
+                      </div>
+                      <p
+                        className={`mt-0.5 text-xs ${
+                          isPopular ? 'text-white/70' : 'text-gray-500'
+                        }`}
+                      >
+                        + GST · Starting Price
+                      </p>
+                      <p
+                        className={`mt-0.5 text-xs font-medium ${
+                          isPopular ? 'text-gold-light' : 'text-gray-600'
+                        }`}
+                      >
+                        Starting Price for 4&apos; x 7&apos;
+                      </p>
+                      <p
+                        className={`mt-3 text-sm leading-relaxed ${
+                          isPopular ? 'text-white/85' : 'text-gray-600'
+                        }`}
+                      >
+                        {pkg.tagline}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => setSelectedPackageModal(pkg)}
+                      className="gold-gradient gold-gradient-hover gold-shimmer mt-6 w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold transition"
+                    >
+                      View Package →
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </Reveal>
             );
           })}
         </div>

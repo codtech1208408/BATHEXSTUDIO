@@ -104,10 +104,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentPage, setCurrentPage] = useState<PageRoute>('home');
   const [selectedCategory, setSelectedCategory] = useState<string>('All Products');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [cart, setCart] = useState<CartItem[]>([
-    { product: PRODUCTS[0], quantity: 1, selectedSize: '520 x 400 mm', selectedColor: 'Alpine White' },
-    { product: PRODUCTS[3], quantity: 1, selectedSize: 'Standard', selectedColor: 'Brushed Gold' },
-  ]);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>(['prod-3', 'prod-6']);
   const [selectedPackageModal, setSelectedPackageModal] = useState<RenovationPackage | null>(null);
   const [selectedProductModal, setSelectedProductModal] = useState<Product | null>(null);
