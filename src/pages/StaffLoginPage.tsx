@@ -138,7 +138,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
       {/* Main Luxury Bathroom Backdrop + Centered Staff Login Card */}
       <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-2 sm:py-4">
         <img
-          src="/images/pkg-classic.png"
+          src="/images/gallery-hero.png"
           alt="Bathex Studio Luxury Interior"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
@@ -146,42 +146,15 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy via-navy/85 to-transparent" />
 
         <div className="relative z-10 w-full max-w-[300px] sm:max-w-[350px]">
-          {/* Centered Official BX Emblem (no white box) + Brand Title */}
+          {/* Centered Official BX Emblem + Brand Title */}
           <div className="mb-2.5 flex flex-col items-center text-center sm:mb-3.5">
-            <svg
-              viewBox="0 0 80 48"
-              className="mb-1 h-9 w-16 drop-shadow-md sm:h-11 sm:w-20"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="bxGold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#F0D486" />
-                  <stop offset="50%" stopColor="#C89B3C" />
-                  <stop offset="100%" stopColor="#A67C23" />
-                </linearGradient>
-              </defs>
-              {/* Water droplet above X */}
-              <path
-                d="M52,3 C52,3 46,10 46,14 C46,17.3 48.7,20 52,20 C55.3,20 58,17.3 58,14 C58,10 52,3 52,3 Z"
-                fill="none"
-                stroke="url(#bxGold)"
-                strokeWidth="2"
+            <div className="mb-1.5 h-10 w-14 overflow-hidden rounded-xl bg-white px-1.5 py-0.5 shadow-md sm:h-12 sm:w-16">
+              <img
+                src="/images/logo.png"
+                alt="BX Bathex Studio"
+                className="h-[172%] w-full max-w-none object-cover object-top"
               />
-              {/* Stylized B */}
-              <path
-                d="M16,14 L32,14 C37,14 40,17 40,21 C40,24 38,26 35,27 C39,28 41,31 41,35 C41,40 37,43 31,43 L16,43 Z"
-                fill="none"
-                stroke="url(#bxGold)"
-                strokeWidth="3.5"
-              />
-              {/* Stylized X */}
-              <path
-                d="M42,19 L62,43 M62,19 L42,43"
-                stroke="url(#bxGold)"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-            </svg>
+            </div>
             <div className="text-base font-extrabold tracking-wide text-white sm:text-xl">
               BATHEX <span className="font-semibold text-gold-light">STUDIO</span>
             </div>
