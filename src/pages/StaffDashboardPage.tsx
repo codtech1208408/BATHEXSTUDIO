@@ -348,7 +348,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
       )}
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6">
+      <main className="mx-auto max-w-6xl px-3 pt-5 sm:px-6 sm:pt-6">
         {selectedProject ? (
           /* ================= PROJECT DETAILS VIEW ================= */
           <div className="space-y-4">
@@ -666,18 +666,18 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
           /* ================= STAFF DASHBOARD VIEW ================= */
           <div className="space-y-5">
             {/* Greeting Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-navy p-5 text-white shadow-card sm:p-7">
+            <div className="relative overflow-hidden rounded-2xl bg-navy px-5 py-5 text-white shadow-card sm:p-7">
               <img
                 src="/images/pkg-premium.png"
                 alt=""
                 className="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-50"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-transparent" />
-              <div className="relative z-10">
-                <h1 className="text-xl font-bold sm:text-2xl">
+              <div className="relative z-10 pr-2">
+                <h1 className="text-lg font-bold leading-snug sm:text-2xl">
                   Hello, Rajesh 👋
                 </h1>
-                <p className="mt-0.5 text-xs text-white/80 sm:text-sm">
+                <p className="mt-1 text-xs text-white/80 sm:text-sm">
                   Field Technician
                 </p>
               </div>
