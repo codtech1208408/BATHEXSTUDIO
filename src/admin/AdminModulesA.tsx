@@ -219,6 +219,10 @@ export const ProjectsModule: React.FC<{
     phone: '',
     location: '',
     budget: '200000',
+    quotationId: '',
+    startDate: '27 Dec 2026',
+    completionDate: '15 Jan 2027',
+    image: '/images/pkg-premium.png',
     packageUsed: 'Bathex Premium',
     status: 'New Project' as ProjectStatus,
     progress: 10,
@@ -255,6 +259,10 @@ export const ProjectsModule: React.FC<{
                 phone: form.phone,
                 location: form.location,
                 budget: Number(form.budget) || p.budget,
+                quotationId: form.quotationId || p.quotationId,
+                startDate: form.startDate || p.startDate,
+                completionDate: form.completionDate || p.completionDate,
+                image: form.image || p.image,
                 packageUsed: form.packageUsed,
                 status: form.status,
                 progress: form.progress,
@@ -272,16 +280,16 @@ export const ProjectsModule: React.FC<{
         phone: form.phone || '+91 98480 00000',
         location: form.location || 'Hyderabad',
         budget: Number(form.budget) || 185000,
-        quotationId: `QT-2026-0${95 + projects.length}`,
-        startDate: '27 Dec 2026',
-        completionDate: '15 Jan 2027',
+        quotationId: form.quotationId || `QT-2026-0${95 + projects.length}`,
+        startDate: form.startDate || '27 Dec 2026',
+        completionDate: form.completionDate || '15 Jan 2027',
         assignedStaff: [form.staff],
         progress: form.progress,
         status: form.status,
-        image: '/images/pkg-premium.png',
+        image: form.image || '/images/pkg-premium.png',
         beforeImage: '/images/gallery-3-before.png',
         afterImage: '/images/gallery-4-after.png',
-        progressImages: ['/images/pkg-premium.png'],
+        progressImages: [form.image || '/images/pkg-premium.png'],
         packageUsed: form.packageUsed,
       };
       setProjects((prev) => [newProj, ...prev]);
@@ -307,6 +315,10 @@ export const ProjectsModule: React.FC<{
               phone: '',
               location: '',
               budget: '200000',
+              quotationId: `QT-2026-0${95 + projects.length}`,
+              startDate: '27 Dec 2026',
+              completionDate: '15 Jan 2027',
+              image: '/images/pkg-premium.png',
               packageUsed: 'Bathex Premium',
               status: 'New Project',
               progress: 10,
@@ -390,6 +402,10 @@ export const ProjectsModule: React.FC<{
                         phone: proj.phone,
                         location: proj.location,
                         budget: String(proj.budget),
+                        quotationId: proj.quotationId,
+                        startDate: proj.startDate,
+                        completionDate: proj.completionDate,
+                        image: proj.image,
                         packageUsed: proj.packageUsed,
                         status: proj.status,
                         progress: proj.progress,
@@ -410,7 +426,7 @@ export const ProjectsModule: React.FC<{
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleSave} className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
+          <form onSubmit={handleSave} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-extrabold text-slate-900">{editing ? `Edit ${editing.id}` : 'Create New Project'}</h3>
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button>
@@ -433,6 +449,18 @@ export const ProjectsModule: React.FC<{
                 <input type="number" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
               </div>
               <div>
+                <label className="mb-1 block font-bold text-slate-700">Quote ID</label>
+                <input value={form.quotationId} onChange={(e) => setForm({ ...form, quotationId: e.target.value })} placeholder="e.g. QT-2026-095" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Start Date</label>
+                <input value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} placeholder="e.g. 27 Dec 2026" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Target Date</label>
+                <input value={form.completionDate} onChange={(e) => setForm({ ...form, completionDate: e.target.value })} placeholder="e.g. 15 Jan 2027" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div>
                 <label className="mb-1 block font-bold text-slate-700">Project Status</label>
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as ProjectStatus })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
                   {ALL_PROJECT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -444,9 +472,26 @@ export const ProjectsModule: React.FC<{
                   {staffList.map((st) => <option key={st.id} value={st.name}>{st.name}</option>)}
                 </select>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className="mb-1 block font-bold text-slate-700">Progress: {form.progress}%</label>
-                <input type="range" min={0} max={100} value={form.progress} onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })} className="mt-2 w-full accent-navy" />
+                <input type="range" min={0} max={100} value={form.progress} onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })} className="mt-1 w-full accent-navy" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block font-bold text-slate-700">Project Cover Image</label>
+                <div className="flex items-center gap-3">
+                  <img src={form.image} alt="Project Preview" className="h-14 w-20 shrink-0 rounded-xl border border-slate-200 object-cover" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setForm({ ...form, image: URL.createObjectURL(file) });
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
