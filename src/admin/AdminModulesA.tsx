@@ -279,7 +279,7 @@ export const ProjectsModule: React.FC<{
         progress: form.progress,
         status: form.status,
         image: '/images/pkg-premium.png',
-        beforeImage: '/images/gallery-4-before.png',
+        beforeImage: '/images/gallery-3-before.png',
         afterImage: '/images/gallery-4-after.png',
         progressImages: ['/images/pkg-premium.png'],
         packageUsed: form.packageUsed,

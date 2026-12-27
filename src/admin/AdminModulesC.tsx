@@ -115,7 +115,7 @@ export const GalleryModule: React.FC<{
         location: location.trim() || 'Hyderabad',
         category,
         image: '/images/pkg-suite.png',
-        beforeImage: '/images/gallery-4-before.png',
+        beforeImage: '/images/gallery-3-before.png',
         featured: true,
       },
       ...prev,
