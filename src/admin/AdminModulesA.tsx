@@ -417,6 +417,18 @@ export const ProjectsModule: React.FC<{
                   >
                     Edit / Update
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjects((prev) => prev.filter((p) => p.id !== proj.id));
+                      onNotify(`Deleted project ${proj.id}`);
+                    }}
+                    title={`Delete ${proj.id}`}
+                    aria-label={`Delete ${proj.id}`}
+                    className="rounded-lg border border-slate-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
