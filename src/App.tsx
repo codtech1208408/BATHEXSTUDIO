@@ -34,7 +34,28 @@ const MainShell: React.FC = () => {
     selectedGalleryModal,
   } = useApp();
 
-  const [staffLoggedIn, setStaffLoggedIn] = useState(false);
+  const [staffLoggedIn, setStaffLoggedIn] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.sessionStorage.getItem('bathex_staff_auth') === 'true';
+    }
+    return false;
+  });
+
+  const handleStaffLogin = () => {
+    setStaffLoggedIn(true);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('bathex_staff_auth', 'true');
+      window.history.pushState({}, '', '/staff/dashboard');
+    }
+  };
+
+  const handleStaffLogout = () => {
+    setStaffLoggedIn(false);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem('bathex_staff_auth');
+      window.history.pushState({}, '', '/staff');
+    }
+  };
 
   const hasDetailOpen = Boolean(
     selectedPackageModal ||
@@ -86,9 +107,9 @@ const MainShell: React.FC = () => {
     return (
       <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white">
         {staffLoggedIn ? (
-          <StaffDashboardPage onLogout={() => setStaffLoggedIn(false)} />
+          <StaffDashboardPage onLogout={handleStaffLogout} />
         ) : (
-          <StaffLoginPage onLoginSuccess={() => setStaffLoggedIn(true)} />
+          <StaffLoginPage onLoginSuccess={handleStaffLogin} />
         )}
         {toastMessage && (
           <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-gold bg-navy px-5 py-2.5 text-xs font-bold text-gold-light shadow-xl md:bottom-8">

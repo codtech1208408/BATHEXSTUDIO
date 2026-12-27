@@ -12,17 +12,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (dark) {
     return (
       <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3'}`}>
-        <div
-          className={`relative shrink-0 overflow-hidden rounded-lg bg-white px-1.5 py-1 ${
-            compact ? 'h-11 w-14' : 'h-14 w-20 sm:h-16 sm:w-24'
+        <img
+          src="/images/bx-emblem.png"
+          alt="BX Bathex Studio"
+          className={`shrink-0 object-contain drop-shadow-[0_0_2px_rgba(230,198,119,0.85)] ${
+            compact ? 'h-9 w-auto' : 'h-12 w-auto sm:h-14'
           }`}
-        >
-          <img
-            src="/images/logo.png"
-            alt="BX Bathex Studio"
-            className="h-[172%] w-full max-w-none object-cover object-top"
-          />
-        </div>
+        />
         <div className="flex flex-col items-center leading-none">
           <div
             className={`flex items-baseline gap-1 tracking-wide ${
