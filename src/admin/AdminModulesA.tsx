@@ -1382,98 +1382,121 @@ export const ServicesModule: React.FC<{
   setServices: React.Dispatch<React.SetStateAction<AdminService[]>>;
   onNotify: (msg: string) => void;
 }> = ({ services, setServices, onNotify }) => {
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState('Turnkey Renovation');
-  const [price, setPrice] = useState('15000');
+  const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminService | null>(null);
-  const [editForm, setEditForm] = useState({
+  const [form, setForm] = useState({
     name: '',
-    category: '',
-    startingPrice: '',
-    duration: '',
+    category: 'Turnkey Renovation',
+    startingPrice: '15000',
+    duration: '3-5 Days',
     description: '',
+    image: '/images/pkg-premium.png',
     active: true,
   });
 
-  const addService = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    setServices((prev) => [
-      ...prev,
-      {
-        id: `SRV-0${prev.length + 1}`,
-        name: name.trim(),
-        category,
-        duration: '3-5 Days',
-        startingPrice: Number(price) || 12000,
-        active: true,
-        description: 'Dedicated Bathex Studio specialist service.',
-      },
-    ]);
-    onNotify(`Added service "${name.trim()}"`);
-    setName('');
+  const openAdd = () => {
+    setEditing(null);
+    setForm({
+      name: '',
+      category: 'Turnkey Renovation',
+      startingPrice: '15000',
+      duration: '3-5 Days',
+      description: '',
+      image: '/images/pkg-premium.png',
+      active: true,
+    });
+    setModalOpen(true);
   };
 
   const openEdit = (srv: AdminService) => {
     setEditing(srv);
-    setEditForm({
+    setForm({
       name: srv.name,
       category: srv.category,
       startingPrice: String(srv.startingPrice),
       duration: srv.duration,
       description: srv.description,
+      image: srv.image,
       active: srv.active,
     });
+    setModalOpen(true);
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editing) return;
-    setServices((prev) =>
-      prev.map((s) =>
-        s.id === editing.id
-          ? {
-              ...s,
-              name: editForm.name.trim() || s.name,
-              category: editForm.category.trim() || s.category,
-              startingPrice: Number(editForm.startingPrice) || s.startingPrice,
-              duration: editForm.duration.trim() || s.duration,
-              description: editForm.description.trim() || s.description,
-              active: editForm.active,
-            }
-          : s
-      )
-    );
-    onNotify(`Updated service "${editForm.name.trim()}"`);
-    setEditing(null);
+    if (!form.name.trim()) return;
+    if (editing) {
+      setServices((prev) =>
+        prev.map((s) =>
+          s.id === editing.id
+            ? {
+                ...s,
+                name: form.name.trim(),
+                category: form.category.trim() || s.category,
+                startingPrice: Number(form.startingPrice) || s.startingPrice,
+                duration: form.duration.trim() || s.duration,
+                description: form.description.trim() || s.description,
+                image: form.image || s.image,
+                active: form.active,
+              }
+            : s
+        )
+      );
+      onNotify(`Updated service "${form.name.trim()}"`);
+    } else {
+      setServices((prev) => [
+        ...prev,
+        {
+          id: `SRV-0${prev.length + 1}`,
+          name: form.name.trim(),
+          category: form.category.trim() || 'Turnkey Renovation',
+          duration: form.duration.trim() || '3-5 Days',
+          startingPrice: Number(form.startingPrice) || 12000,
+          image: form.image || '/images/pkg-premium.png',
+          active: form.active,
+          description: form.description.trim() || 'Dedicated Bathex Studio specialist service.',
+        },
+      ]);
+      onNotify(`Added service "${form.name.trim()}"`);
+    }
+    setModalOpen(false);
   };
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-extrabold text-slate-900">Services Management</h1>
-        <p className="text-xs text-slate-500">Manage individual bathroom renovation, waterproofing, tiling and glass partition services.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Services Management</h1>
+          <p className="text-xs text-slate-500">Manage individual bathroom renovation, waterproofing, tiling and glass partition services.</p>
+        </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1a2f52]"
+        >
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Add Service
+        </button>
       </div>
-
-      <form onSubmit={addService} className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Service Name" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Starting Price (₹)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">+ Add Service</button>
-      </form>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {services.map((srv) => (
           <div key={srv.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-bold text-amber-600">{srv.category}</span>
-                  <h3 className="text-sm font-extrabold text-slate-900">{srv.name}</h3>
+            <div className="flex items-start gap-3">
+              <img
+                src={srv.image}
+                alt={srv.name}
+                className="h-16 w-20 shrink-0 rounded-xl border border-slate-100 object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[11px] font-bold text-amber-600">{srv.category}</span>
+                    <h3 className="text-sm font-extrabold text-slate-900">{srv.name}</h3>
+                  </div>
+                  <span className="shrink-0 text-sm font-extrabold text-navy">₹{srv.startingPrice.toLocaleString('en-IN')}</span>
                 </div>
-                <span className="text-sm font-extrabold text-navy">₹{srv.startingPrice.toLocaleString('en-IN')}</span>
+                <p className="mt-1.5 text-xs text-slate-600">{srv.description}</p>
               </div>
-              <p className="mt-2 text-xs text-slate-600">{srv.description}</p>
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
               <span className="text-slate-500">Duration: {srv.duration}</span>
@@ -1510,12 +1533,14 @@ export const ServicesModule: React.FC<{
         ))}
       </div>
 
-      {editing && (
+      {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleSaveEdit} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+          <form onSubmit={handleSave} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">Edit Service</h3>
-              <button type="button" onClick={() => setEditing(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+              <h3 className="text-base font-extrabold text-slate-900">
+                {editing ? 'Edit Service' : 'Add New Service'}
+              </h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -1524,8 +1549,9 @@ export const ServicesModule: React.FC<{
                 <label className="mb-1 block font-bold text-slate-700">Service Name</label>
                 <input
                   required
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="e.g. Complete Bathroom Renovation"
                   className="w-full rounded-xl border border-slate-200 px-3 py-2"
                 />
               </div>
@@ -1534,8 +1560,8 @@ export const ServicesModule: React.FC<{
                   <label className="mb-1 block font-bold text-slate-700">Category</label>
                   <input
                     required
-                    value={editForm.category}
-                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2"
                   />
                 </div>
@@ -1544,8 +1570,8 @@ export const ServicesModule: React.FC<{
                   <input
                     type="number"
                     required
-                    value={editForm.startingPrice}
-                    onChange={(e) => setEditForm({ ...editForm, startingPrice: e.target.value })}
+                    value={form.startingPrice}
+                    onChange={(e) => setForm({ ...form, startingPrice: e.target.value })}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2"
                   />
                 </div>
@@ -1553,8 +1579,8 @@ export const ServicesModule: React.FC<{
               <div>
                 <label className="mb-1 block font-bold text-slate-700">Duration</label>
                 <input
-                  value={editForm.duration}
-                  onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                  value={form.duration}
+                  onChange={(e) => setForm({ ...form, duration: e.target.value })}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2"
                 />
               </div>
@@ -1562,16 +1588,37 @@ export const ServicesModule: React.FC<{
                 <label className="mb-1 block font-bold text-slate-700">Description</label>
                 <textarea
                   rows={3}
-                  value={editForm.description}
-                  onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Service Image</label>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={form.image}
+                    alt="Service Preview"
+                    className="h-14 w-20 shrink-0 rounded-xl border border-slate-200 object-cover"
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setForm({ ...form, image: URL.createObjectURL(file) });
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
               </div>
               <label className="flex items-center gap-2 font-semibold text-slate-700">
                 <input
                   type="checkbox"
-                  checked={editForm.active}
-                  onChange={(e) => setEditForm({ ...editForm, active: e.target.checked })}
+                  checked={form.active}
+                  onChange={(e) => setForm({ ...form, active: e.target.checked })}
                 />{' '}
                 Active Service
               </label>
@@ -1579,7 +1626,7 @@ export const ServicesModule: React.FC<{
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setEditing(null)}
+                onClick={() => setModalOpen(false)}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
               >
                 Cancel

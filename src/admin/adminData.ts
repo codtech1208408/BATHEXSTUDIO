@@ -140,6 +140,7 @@ export interface AdminService {
   category: string;
   duration: string;
   startingPrice: number;
+  image: string;
   active: boolean;
   description: string;
 }
@@ -726,6 +727,7 @@ export const INITIAL_ADMIN_SERVICES: AdminService[] = [
     category: 'Turnkey Renovation',
     duration: '12-21 Days',
     startingPrice: 800,
+    image: '/images/pkg-premium.png',
     active: true,
     description: 'End-to-end civil, plumbing, waterproofing, tiling and fixture installation.',
   },
@@ -735,6 +737,7 @@ export const INITIAL_ADMIN_SERVICES: AdminService[] = [
     category: 'Civil & Waterproofing',
     duration: '3-5 Days',
     startingPrice: 18500,
+    image: '/images/service-waterproofing.png',
     active: true,
     description: 'Multi-coat elastomeric waterproofing with 48-hour flood test certification.',
   },
@@ -744,6 +747,7 @@ export const INITIAL_ADMIN_SERVICES: AdminService[] = [
     category: 'Glass & Hardware',
     duration: '2 Days',
     startingPrice: 24000,
+    image: '/images/gallery-2-after.png',
     active: true,
     description: '10mm toughened Saint-Gobain glass with matte black or gold SS304 hinges.',
   },
@@ -753,6 +757,7 @@ export const INITIAL_ADMIN_SERVICES: AdminService[] = [
     category: 'Fixture Upgrade',
     duration: '1-2 Days',
     startingPrice: 9500,
+    image: '/images/prod-basin.png',
     active: true,
     description: 'Clean swap of existing WC, washbasin, vanity and mixers without breaking tiles.',
   },
