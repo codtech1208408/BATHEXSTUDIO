@@ -142,26 +142,26 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
           src="/images/gallery-hero.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[16%] object-cover object-[42%_center] sm:w-[30%]"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[13%] object-cover object-[48%_center] brightness-105 contrast-105 sm:w-[27%]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[16%] right-[16%] bg-navy sm:left-[30%] sm:right-[30%]"
+          className="pointer-events-none absolute inset-y-0 left-[13%] right-[13%] bg-navy sm:left-[27%] sm:right-[27%]"
         />
         <img
           src="/images/pkg-classic.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[16%] object-cover object-left sm:w-[30%]"
+          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[13%] object-cover object-left brightness-105 contrast-105 sm:w-[27%]"
         />
 
         <div className="relative z-10 w-full max-w-[295px] sm:max-w-[345px]">
           {/* Centered Official BX Mark (transparent background) + Brand Title */}
-          <div className="mb-2.5 flex flex-col items-center text-center sm:mb-3.5">
+          <div className="mb-2 flex flex-col items-center text-center sm:mb-3">
             <img
               src="/images/bx-emblem.png"
               alt="BX Bathex Studio"
-              className="mb-1 h-11 w-auto object-contain sm:h-14"
+              className="mb-1 h-14 w-auto object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.22)] sm:h-16"
             />
             <div className="text-base font-extrabold tracking-wide text-white sm:text-xl">
               BATHEX <span className="font-semibold text-gold-light">STUDIO</span>
