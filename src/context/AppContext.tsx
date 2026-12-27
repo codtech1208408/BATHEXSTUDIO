@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { PRODUCTS } from '../data/siteData';
 import {
   BookingRecord,
@@ -101,7 +101,14 @@ const INITIAL_BOOKINGS: BookingRecord[] = [
 ];
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
+  const getInitialRoute = (): PageRoute => {
+    if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/staff')) {
+      return 'staff';
+    }
+    return 'home';
+  };
+
+  const [currentPage, setCurrentPage] = useState<PageRoute>(getInitialRoute);
   const [selectedCategory, setSelectedCategory] = useState<string>('All Products');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -133,8 +140,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 2800);
   };
 
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname.toLowerCase().startsWith('/staff')) {
+        setCurrentPage('staff');
+      } else {
+        setCurrentPage('home');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const navigate = (page: PageRoute) => {
     setCurrentPage(page);
+    if (typeof window !== 'undefined') {
+      const targetPath = page === 'staff' ? '/staff' : '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

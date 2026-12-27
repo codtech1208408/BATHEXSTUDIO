@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { GalleryModal } from './components/GalleryModal';
@@ -21,6 +21,8 @@ import { HowItWorksPage } from './pages/HowItWorksPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { StaffDashboardPage } from './pages/StaffDashboardPage';
+import { StaffLoginPage } from './pages/StaffLoginPage';
 
 const MainShell: React.FC = () => {
   const {
@@ -31,6 +33,8 @@ const MainShell: React.FC = () => {
     selectedServiceModal,
     selectedGalleryModal,
   } = useApp();
+
+  const [staffLoggedIn, setStaffLoggedIn] = useState(false);
 
   const hasDetailOpen = Boolean(
     selectedPackageModal ||
@@ -77,6 +81,23 @@ const MainShell: React.FC = () => {
         return <HomePage />;
     }
   };
+
+  if (currentPage === 'staff') {
+    return (
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white">
+        {staffLoggedIn ? (
+          <StaffDashboardPage onLogout={() => setStaffLoggedIn(false)} />
+        ) : (
+          <StaffLoginPage onLoginSuccess={() => setStaffLoggedIn(true)} />
+        )}
+        {toastMessage && (
+          <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-gold bg-navy px-5 py-2.5 text-xs font-bold text-gold-light shadow-xl md:bottom-8">
+            {toastMessage}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-white">

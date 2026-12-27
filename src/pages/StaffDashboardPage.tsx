@@ -1,0 +1,762 @@
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  Bell,
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  FileCheck2,
+  Image as ImageIcon,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  MessageCircle,
+  PauseCircle,
+  Phone,
+  Plus,
+  RefreshCw,
+  Upload,
+  User,
+  Wrench,
+  X,
+} from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
+import { useApp } from '../context/AppContext';
+
+type ProjectStatus =
+  | 'In Progress'
+  | 'Completed'
+  | 'Material Received'
+  | 'On Hold'
+  | 'Work in Progress'
+  | 'Assigned'
+  | 'Site Visit'
+  | 'Finished';
+
+interface StaffProject {
+  id: string;
+  title: string;
+  location: string;
+  startDate: string;
+  customerName: string;
+  customerPhone: string;
+  status: ProjectStatus;
+  progress: number;
+  image: string;
+  photos: string[];
+  remarks: string;
+}
+
+const INITIAL_PROJECTS: StaffProject[] = [
+  {
+    id: 'PRJ-1024',
+    title: 'Apartment Renovation',
+    location: 'Kondapur, Hyderabad',
+    startDate: '26 Dec 2026',
+    customerName: 'Priya Sharma',
+    customerPhone: '+91 9845012345',
+    status: 'In Progress',
+    progress: 60,
+    image: '/images/pkg-suite.png',
+    photos: ['/images/before-old-bath.png', '/images/prod-shower.png', '/images/prod-tiles.png'],
+    remarks: 'Tile installation in progress. Expected to complete by 28 Dec.',
+  },
+  {
+    id: 'PRJ-1021',
+    title: 'New Bathroom Setup',
+    location: 'Gachibowli, Hyderabad',
+    startDate: '24 Dec 2026',
+    customerName: 'Arjun Mehta',
+    customerPhone: '+91 9886779971',
+    status: 'Completed',
+    progress: 100,
+    image: '/images/pkg-classic.png',
+    photos: ['/images/pkg-classic.png', '/images/prod-basin.png'],
+    remarks: 'Final handover and deep cleaning completed.',
+  },
+  {
+    id: 'PRJ-1018',
+    title: 'Bathroom Upgrade',
+    location: 'Madhapur, Hyderabad',
+    startDate: '22 Dec 2026',
+    customerName: 'Sneha Reddy',
+    customerPhone: '+91 9110664236',
+    status: 'Material Received',
+    progress: 40,
+    image: '/images/pkg-premium.png',
+    photos: ['/images/prod-tiles.png', '/images/service-waterproofing.png'],
+    remarks: 'Sanitaryware and brushed gold fittings delivered to site.',
+  },
+  {
+    id: 'PRJ-1015',
+    title: 'Master Bath Remodel',
+    location: 'Jubilee Hills, Hyderabad',
+    startDate: '19 Dec 2026',
+    customerName: 'Karthik Rao',
+    customerPhone: '+91 9845098765',
+    status: 'On Hold',
+    progress: 25,
+    image: '/images/gallery-2-after.png',
+    photos: ['/images/before-old-bath.png'],
+    remarks: 'Awaiting client confirmation on vanity marble shade.',
+  },
+];
+
+const STATUS_PROGRESS_MAP: Record<string, number> = {
+  Assigned: 20,
+  'Site Visit': 40,
+  'Material Received': 50,
+  'In Progress': 60,
+  'Work in Progress': 60,
+  Finished: 85,
+  Completed: 100,
+  'On Hold': 30,
+};
+
+interface StaffDashboardPageProps {
+  onLogout: () => void;
+}
+
+export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
+  onLogout,
+}) => {
+  const { showToast, navigate } = useApp();
+  const [projects, setProjects] = useState<StaffProject[]>(INITIAL_PROJECTS);
+  const [activeTab, setActiveTab] = useState<
+    'dashboard' | 'projects' | 'update' | 'gallery' | 'profile'
+  >('dashboard');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+
+  // Detail form state
+  const selectedProject =
+    projects.find((p) => p.id === selectedProjectId) || null;
+  const [editStatus, setEditStatus] = useState<ProjectStatus>('Work in Progress');
+  const [editRemarks, setEditRemarks] = useState('');
+  const [editPhotos, setEditPhotos] = useState<string[]>([]);
+
+  const openProjectDetail = (proj: StaffProject) => {
+    setSelectedProjectId(proj.id);
+    setEditStatus(proj.status === 'In Progress' ? 'Work in Progress' : proj.status);
+    setEditRemarks(proj.remarks);
+    setEditPhotos(proj.photos);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUpdateProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProject) return;
+    const nextProgress = STATUS_PROGRESS_MAP[editStatus] ?? selectedProject.progress;
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === selectedProject.id
+          ? {
+              ...p,
+              status: editStatus,
+              progress: nextProgress,
+              remarks: editRemarks,
+              photos: editPhotos,
+            }
+          : p
+      )
+    );
+    showToast(`${selectedProject.id} updated to ${editStatus}`);
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setEditPhotos((prev) => [...prev, url]);
+    showToast('Photo added');
+  };
+
+  const statusBadgeClass = (status: string) => {
+    if (status === 'Completed') return 'bg-emerald-100 text-emerald-800';
+    if (status === 'Material Received') return 'bg-sky-100 text-sky-800';
+    if (status === 'On Hold') return 'bg-rose-100 text-rose-700';
+    return 'bg-amber-100 text-amber-800';
+  };
+
+  const filteredProjects =
+    statusFilter === 'All'
+      ? projects
+      : projects.filter((p) =>
+          statusFilter === 'In Progress'
+            ? p.status === 'In Progress' || p.status === 'Work in Progress'
+            : p.status === statusFilter
+        );
+
+  const progressSteps = [
+    { label: 'Assigned', icon: Check },
+    { label: 'Site Visit', icon: Check },
+    { label: 'Work in Progress', icon: Wrench },
+    { label: 'Finished', icon: Check },
+    { label: 'Completed', icon: FileCheck2 },
+  ];
+
+  const activeStepIdx =
+    editStatus === 'Completed'
+      ? 4
+      : editStatus === 'Finished'
+      ? 3
+      : editStatus === 'In Progress' || editStatus === 'Work in Progress'
+      ? 2
+      : editStatus === 'Site Visit' || editStatus === 'Material Received'
+      ? 1
+      : 0;
+
+  return (
+    <div className="min-h-screen bg-cream pb-24">
+      {/* Top Navy Staff Header */}
+      <header className="sticky top-0 z-30 bg-navy px-3 py-2.5 text-white shadow-md sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {selectedProject ? (
+              <button
+                type="button"
+                onClick={() => setSelectedProjectId(null)}
+                aria-label="Back to dashboard"
+                className="rounded-lg p-1.5 text-white hover:bg-white/10"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('home')}
+                aria-label="Main menu"
+                className="rounded-lg p-1.5 text-white hover:bg-white/10"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            )}
+            <BrandLogo dark compact />
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => showToast('2 new site visit notifications')}
+              aria-label="Notifications"
+              className="relative rounded-full p-1.5 text-white hover:bg-white/10"
+            >
+              <Bell className="h-5 w-5" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedProjectId(null);
+                setActiveTab('profile');
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gold bg-gold-soft text-xs font-bold text-navy"
+            >
+              RK
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6">
+        {selectedProject ? (
+          /* ================= PROJECT DETAILS VIEW ================= */
+          <div className="space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h1 className="text-xl font-bold text-navy sm:text-2xl">
+                  Project Details
+                </h1>
+                <p className="text-xs font-medium text-gray-500">
+                  {selectedProject.id}
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(
+                  editStatus
+                )}`}
+              >
+                {editStatus}
+              </span>
+            </div>
+
+            {/* Project Summary Card */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm sm:p-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20"
+                />
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-bold text-navy sm:text-base">
+                    {selectedProject.title}
+                  </h2>
+                  <div className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
+                    <span className="truncate">{selectedProject.location}</span>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
+                    <span>Start: {selectedProject.startDate}</span>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-1 text-xs font-medium text-navy">
+                    <User className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
+                    <span>Customer: {selectedProject.customerName}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <a
+                  href={`tel:${selectedProject.customerPhone.replace(/\s+/g, '')}`}
+                  aria-label="Call Customer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/50 bg-gold-soft text-gold-dark"
+                >
+                  <Phone className="h-4 w-4" />
+                </a>
+                <a
+                  href={`https://wa.me/${selectedProject.customerPhone.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="WhatsApp Customer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Project Progress Stepper */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-navy sm:text-base">
+                  Project Progress
+                </h3>
+                <span className="text-xs font-bold text-navy">
+                  {STATUS_PROGRESS_MAP[editStatus] ?? selectedProject.progress}%
+                  Completed
+                </span>
+              </div>
+
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                <div
+                  style={{
+                    width: `${
+                      STATUS_PROGRESS_MAP[editStatus] ?? selectedProject.progress
+                    }%`,
+                  }}
+                  className="gold-gradient h-full rounded-full transition-all duration-300"
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-5 gap-1 text-center">
+                {progressSteps.map((step, idx) => {
+                  const Icon = step.icon;
+                  const done = idx <= activeStepIdx;
+                  const current = idx === activeStepIdx;
+                  return (
+                    <div key={step.label} className="flex flex-col items-center">
+                      <div
+                        className={`flex items-center justify-center rounded-full transition ${
+                          current
+                            ? 'gold-gradient h-9 w-9 text-navy shadow-gold'
+                            : done
+                            ? 'h-7 w-7 bg-gold-dark text-white'
+                            : 'h-7 w-7 border border-gray-300 bg-gray-100 text-gray-400'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </div>
+                      <span
+                        className={`mt-1.5 text-[10px] leading-tight ${
+                          current
+                            ? 'font-bold text-navy'
+                            : done
+                            ? 'font-semibold text-gray-700'
+                            : 'text-gray-400'
+                        }`}
+                      >
+                        {step.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Update Status & Photos Form */}
+            <form
+              onSubmit={handleUpdateProject}
+              className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
+            >
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-navy">
+                  Update Project Status *
+                </label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as ProjectStatus)}
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-navy focus:border-gold focus:outline-none"
+                >
+                  <option value="Assigned">Assigned</option>
+                  <option value="Site Visit">Site Visit</option>
+                  <option value="Material Received">Material Received</option>
+                  <option value="Work in Progress">Work in Progress</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Finished">Finished</option>
+                  <option value="Completed">Completed</option>
+                  <option value="On Hold">On Hold</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold text-navy">
+                  Add Project Photos
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {editPhotos.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="relative aspect-square overflow-hidden rounded-xl border border-gray-200"
+                    >
+                      <img
+                        src={src}
+                        alt="Site progress"
+                        className="h-full w-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditPhotos((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-navy/80 text-white"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                  <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gold bg-gold-soft/40 p-2 text-center text-[10px] font-semibold text-navy hover:bg-gold-soft">
+                    <Upload className="h-5 w-5 text-gold-dark" />
+                    <span className="mt-1 leading-tight">Upload Photos</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-navy">
+                  Work Update / Remarks *
+                </label>
+                <textarea
+                  required
+                  maxLength={250}
+                  rows={3}
+                  value={editRemarks}
+                  onChange={(e) => setEditRemarks(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 p-3 text-sm text-navy focus:border-gold focus:outline-none"
+                />
+                <div className="mt-1 text-right text-[11px] text-gray-400">
+                  {editRemarks.length}/250
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="gold-gradient gold-gradient-hover flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-navy shadow-gold transition"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Update Status</span>
+              </button>
+            </form>
+          </div>
+        ) : activeTab === 'profile' ? (
+          /* ================= PROFILE TAB ================= */
+          <div className="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-card">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold bg-navy text-xl font-bold text-gold-light">
+                RK
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-navy">Rajesh Kumar</h2>
+                <p className="text-xs font-medium text-gray-500">
+                  Field Technician • Staff ID: BTX-STF-042
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-navy">
+              <div>
+                <span className="text-gray-500">Region:</span>{' '}
+                <strong>Hyderabad &amp; Bengaluru</strong>
+              </div>
+              <div>
+                <span className="text-gray-500">Assigned Projects:</span>{' '}
+                <strong>{projects.length} Active</strong>
+              </div>
+            </div>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 py-2.5 text-sm font-bold text-rose-700"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('home')}
+                className="flex-1 rounded-xl bg-navy py-2.5 text-sm font-bold text-white"
+              >
+                Main Website
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* ================= STAFF DASHBOARD VIEW ================= */
+          <div className="space-y-5">
+            {/* Greeting Banner */}
+            <div className="relative overflow-hidden rounded-2xl bg-navy p-5 text-white shadow-card sm:p-7">
+              <img
+                src="/images/pkg-premium.png"
+                alt=""
+                className="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-50"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-transparent" />
+              <div className="relative z-10">
+                <h1 className="text-xl font-bold sm:text-2xl">
+                  Hello, Rajesh 👋
+                </h1>
+                <p className="mt-0.5 text-xs text-white/80 sm:text-sm">
+                  Field Technician
+                </p>
+              </div>
+            </div>
+
+            {/* 4 Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 shadow-sm">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gold-dark shadow-sm">
+                  <ClipboardList className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-navy">12</div>
+                  <div className="text-[11px] font-medium text-gray-600">
+                    Assigned Projects
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 shadow-sm">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm">
+                  <RefreshCw className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-navy">5</div>
+                  <div className="text-[11px] font-medium text-gray-600">
+                    In Progress
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 shadow-sm">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                  <CheckCircle2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-navy">6</div>
+                  <div className="text-[11px] font-medium text-gray-600">
+                    Completed
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5 shadow-sm">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 shadow-sm">
+                  <PauseCircle className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-navy">1</div>
+                  <div className="text-[11px] font-medium text-gray-600">
+                    On Hold
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* My Assigned Projects */}
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-navy">
+                  My Assigned Projects
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('All')}
+                  className="text-xs font-bold text-gold-dark hover:underline"
+                >
+                  View All →
+                </button>
+              </div>
+
+              {/* Filter Pills */}
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+                {[
+                  { id: 'All', label: 'All (12)' },
+                  { id: 'In Progress', label: 'In Progress (5)' },
+                  { id: 'Completed', label: 'Completed (6)' },
+                  { id: 'On Hold', label: 'On Hold (1)' },
+                ].map((f) => {
+                  const active = statusFilter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setStatusFilter(f.id)}
+                      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'bg-navy text-white border-navy'
+                          : 'border-gray-200 bg-white text-navy hover:border-gold'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Project Cards */}
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {filteredProjects.map((proj) => (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => openProjectDetail(proj)}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left shadow-sm transition hover:border-gold hover:shadow-card"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={proj.image}
+                        alt={proj.title}
+                        className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-navy">
+                          {proj.id}
+                        </div>
+                        <div className="truncate text-sm font-bold text-navy">
+                          {proj.title}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500">
+                          <MapPin className="h-3 w-3 shrink-0 text-gold-dark" />
+                          <span className="truncate">{proj.location}</span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500">
+                          <Clock className="h-3 w-3 shrink-0 text-gold-dark" />
+                          <span>Start: {proj.startDate}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${statusBadgeClass(
+                          proj.status
+                        )}`}
+                      >
+                        {proj.status}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-gray-400" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Fixed Bottom Navigation Bar matching reference */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-gold/25 bg-navy px-2 py-1.5 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.2)]">
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedProjectId(null);
+              setActiveTab('dashboard');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
+              activeTab === 'dashboard' && !selectedProject
+                ? 'text-gold'
+                : 'text-white/75'
+            }`}
+          >
+            <LayoutDashboard className="h-5 w-5" />
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedProjectId(null);
+              setActiveTab('projects');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
+              activeTab === 'projects' && !selectedProject
+                ? 'text-gold'
+                : 'text-white/75'
+            }`}
+          >
+            <ClipboardList className="h-5 w-5" />
+            <span>Projects</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openProjectDetail(projects[0])}
+            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-gold"
+          >
+            <span className="gold-gradient flex h-7 w-7 items-center justify-center rounded-md text-navy shadow">
+              <Plus className="h-4 w-4" />
+            </span>
+            <span>Update</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('gallery')}
+            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-white/75 hover:text-white"
+          >
+            <ImageIcon className="h-5 w-5" />
+            <span>Gallery</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedProjectId(null);
+              setActiveTab('profile');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
+              activeTab === 'profile' ? 'text-gold' : 'text-white/75'
+            }`}
+          >
+            <User className="h-5 w-5" />
+            <span>Profile</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
+};
