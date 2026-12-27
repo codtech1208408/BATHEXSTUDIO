@@ -1118,6 +1118,7 @@ export const PackagesModule: React.FC<{
     description: '',
     inclusions: '',
     installationDetails: '',
+    image: '/images/pkg-premium.png',
     featured: true,
     available: true,
   });
@@ -1146,6 +1147,7 @@ export const PackagesModule: React.FC<{
                 description: form.description,
                 inclusions: inc.length ? inc : p.inclusions,
                 installationDetails: form.installationDetails,
+                image: form.image || p.image,
                 featured: form.featured,
                 available: form.available,
               }
@@ -1165,7 +1167,7 @@ export const PackagesModule: React.FC<{
         installationDetails: form.installationDetails || 'Turnkey installation & 5-year warranty.',
         featured: form.featured,
         available: form.available,
-        image: '/images/pkg-premium.png',
+        image: form.image || '/images/pkg-premium.png',
       };
       setPackages((prev) => [newPkg, ...prev]);
       onNotify(`Created package "${newPkg.name}"`);
@@ -1192,6 +1194,7 @@ export const PackagesModule: React.FC<{
               description: '',
               inclusions: 'Waterproofing, Anti-skid Tiles, Vanity & Mirror',
               installationDetails: '',
+              image: '/images/pkg-premium.png',
               featured: true,
               available: true,
             });
@@ -1254,6 +1257,7 @@ export const PackagesModule: React.FC<{
                           description: pkg.description,
                           inclusions: pkg.inclusions.join(', '),
                           installationDetails: pkg.installationDetails,
+                          image: pkg.image,
                           featured: pkg.featured,
                           available: pkg.available,
                         });
@@ -1340,6 +1344,23 @@ export const PackagesModule: React.FC<{
               <div className="sm:col-span-2">
                 <label className="mb-1 block font-bold text-slate-700">Description</label>
                 <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block font-bold text-slate-700">Package Image</label>
+                <div className="flex items-center gap-3">
+                  <img src={form.image} alt="Package Preview" className="h-14 w-20 shrink-0 rounded-xl border border-slate-200 object-cover" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setForm({ ...form, image: URL.createObjectURL(file) });
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
