@@ -284,15 +284,17 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
             className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-72 flex-col justify-between bg-navy p-5 text-white shadow-2xl">
+          <div className="relative z-10 flex h-full w-80 max-w-[88vw] flex-col justify-between bg-navy p-5 text-white shadow-2xl">
             <div>
-              <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
-                <BrandLogo dark compact />
+              <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="min-w-0 flex-1 origin-left scale-[0.9]">
+                  <BrandLogo dark compact />
+                </div>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close menu"
-                  className="rounded-lg p-1.5 text-white/80 hover:bg-white/10"
+                  className="shrink-0 rounded-lg p-1.5 text-white/80 hover:bg-white/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
