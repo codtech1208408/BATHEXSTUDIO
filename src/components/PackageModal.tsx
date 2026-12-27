@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Calculator, Check, Clock, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, ShieldCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const PackageModal: React.FC<{ onCalculateCost?: (pkgId: string) => void }> = ({
@@ -181,26 +181,6 @@ export const PackageModal: React.FC<{ onCalculateCost?: (pkgId: string) => void 
             </div>
 
             <div className="mt-8 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row">
-              <button
-                onClick={() => {
-                  const id = pkg.id;
-                  setSelectedPackageModal(null);
-                  if (onCalculateCost) {
-                    onCalculateCost(id);
-                  } else {
-                    navigate('home');
-                    setTimeout(() => {
-                      document
-                        .getElementById('cost-calculator')
-                        ?.scrollIntoView({ behavior: 'smooth' });
-                    }, 150);
-                  }
-                }}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-navy py-3 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
-              >
-                <Calculator className="h-4 w-4" />
-                <span>Calculate Cost</span>
-              </button>
               <button
                 onClick={() => {
                   setPreselectedBookingPackage(pkg.id);
