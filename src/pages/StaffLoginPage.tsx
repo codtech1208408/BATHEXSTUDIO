@@ -138,11 +138,11 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
       {/* Main Luxury Bathroom Backdrop + Centered Staff Login Card */}
       <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-2 sm:py-4">
         <img
-          src="/images/pkg-suite.png"
+          src="/images/pkg-classic.png"
           alt="Bathex Studio Luxury Interior"
-          className="absolute inset-0 h-full w-full object-cover opacity-35"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy/90 via-navy/75 to-navy/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy/85 via-navy/25 to-navy/45" />
 
         <div className="relative z-10 w-full max-w-md">
           {/* Centered Official BX Emblem + Brand Title */}
