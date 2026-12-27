@@ -288,8 +288,8 @@ export const AdminPanelPage: React.FC = () => {
         )}
       </div>
 
-      {/* Scrollable Navigation */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
+      {/* Scrollable Navigation (scrollbar hidden) */}
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {primaryMenu.map((item) => {
           const active = activeModule === item.id;
           return (
