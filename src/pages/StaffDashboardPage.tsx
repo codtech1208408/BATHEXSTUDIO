@@ -90,7 +90,7 @@ const INITIAL_PROJECTS: StaffProject[] = [
     status: 'Material Received',
     progress: 40,
     image: '/images/pkg-premium.png',
-    photos: ['/images/prod-tiles.png', '/images/service-waterproofing.png'],
+    photos: ['/images/gallery-4-after.png', '/images/service-waterproofing.png'],
     remarks: 'Sanitaryware and brushed gold fittings delivered to site.',
   },
   {
@@ -103,7 +103,7 @@ const INITIAL_PROJECTS: StaffProject[] = [
     status: 'On Hold',
     progress: 25,
     image: '/images/gallery-2-after.png',
-    photos: ['/images/before-old-bath.png'],
+    photos: ['/images/gallery-6-after.png'],
     remarks: 'Awaiting client confirmation on vanity marble shade.',
   },
 ];
