@@ -214,15 +214,15 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
   return (
     <div className="min-h-screen bg-cream pb-24">
       {/* Top Navy Staff Header */}
-      <header className="sticky top-0 z-30 bg-navy px-3 py-2.5 text-white shadow-md sm:px-6">
+      <header className="sticky top-0 z-40 bg-navy px-2.5 py-2 text-white shadow-md sm:px-6 sm:py-2.5">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
             {selectedProject ? (
               <button
                 type="button"
                 onClick={() => setSelectedProjectId(null)}
                 aria-label="Back to dashboard"
-                className="rounded-lg p-1.5 text-white hover:bg-white/10"
+                className="shrink-0 rounded-lg p-1 text-white hover:bg-white/10"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -231,15 +231,17 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open staff menu"
-                className="rounded-lg p-1.5 text-white hover:bg-white/10"
+                className="shrink-0 rounded-lg p-1 text-white hover:bg-white/10"
               >
                 <Menu className="h-5 w-5" />
               </button>
             )}
-            <BrandLogo dark compact />
+            <div className="min-w-0 origin-left scale-[0.82] sm:scale-100">
+              <BrandLogo dark compact />
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => showToast('2 new site visit notifications')}
@@ -563,6 +565,61 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
               </button>
             </form>
           </div>
+        ) : activeTab === 'gallery' ? (
+          /* ================= STAFF SITE PHOTO GALLERY TAB ================= */
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-xl font-bold text-navy sm:text-2xl">
+                  Project Site Gallery
+                </h1>
+                <p className="text-xs text-gray-500">
+                  Photos uploaded across your assigned renovation sites
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openProjectDetail(projects[0])}
+                className="gold-gradient rounded-lg px-3 py-1.5 text-xs font-bold text-navy shadow-sm"
+              >
+                + Add Photo
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {projects.flatMap((proj) =>
+                proj.photos.map((photo, pIdx) => (
+                  <button
+                    key={`${proj.id}-${pIdx}`}
+                    type="button"
+                    onClick={() => openProjectDetail(proj)}
+                    className="group overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition hover:border-gold hover:shadow-card"
+                  >
+                    <div className="relative aspect-square overflow-hidden">
+                      <img
+                        src={photo}
+                        alt={proj.title}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                      <span
+                        className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-bold ${statusBadgeClass(
+                          proj.status
+                        )}`}
+                      >
+                        {proj.status}
+                      </span>
+                    </div>
+                    <div className="p-2.5">
+                      <div className="text-xs font-bold text-navy">{proj.id}</div>
+                      <div className="truncate text-[11px] text-gray-500">
+                        {proj.title}
+                      </div>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
         ) : activeTab === 'profile' ? (
           /* ================= PROFILE TAB ================= */
           <div className="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-card">
@@ -817,8 +874,15 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
 
           <button
             type="button"
-            onClick={() => navigate('gallery')}
-            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-white/75 hover:text-white"
+            onClick={() => {
+              setSelectedProjectId(null);
+              setActiveTab('gallery');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
+              activeTab === 'gallery' && !selectedProject
+                ? 'text-gold'
+                : 'text-white/75'
+            }`}
           >
             <ImageIcon className="h-5 w-5" />
             <span>Gallery</span>
