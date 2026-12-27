@@ -819,13 +819,15 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
           /* ================= STAFF DASHBOARD VIEW ================= */
           <div className="space-y-5">
             {/* Greeting Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-navy px-5 py-6 text-white shadow-card sm:p-7">
-              <img
-                src="/images/pkg-classic.png"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover object-[right_30%] opacity-90"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-navy from-30% via-navy/80 via-55% to-navy/10" />
+            <div className="relative flex min-h-[122px] items-center overflow-hidden rounded-2xl bg-navy px-5 py-6 text-white shadow-card sm:min-h-[145px] sm:p-7">
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-[62%] sm:w-[52%]">
+                <img
+                  src="/images/pkg-classic.png"
+                  alt=""
+                  className="h-full w-full object-cover object-[70%_45%] opacity-95"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/70 via-30% to-transparent" />
+              </div>
               <div className="relative z-10 pr-2">
                 <h1 className="text-lg font-bold leading-snug sm:text-2xl">
                   Hello, Rajesh 👋
