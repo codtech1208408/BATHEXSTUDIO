@@ -252,37 +252,20 @@ export const AdminPanelPage: React.FC = () => {
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-[#0C182D] text-slate-300">
       {/* Brand Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-3">
-        <div className="min-w-0 flex-1 overflow-hidden">
-          {!sidebarCollapsed || isMobile ? (
-            <div className="origin-left scale-[0.82]">
-              <BrandLogo dark compact />
-            </div>
-          ) : (
-            <img
-              src="/images/bx-emblem.png"
-              alt="Bathex Studio"
-              className="mx-auto h-9 w-9 shrink-0 object-contain brightness-110"
-            />
-          )}
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="origin-left scale-[0.76] sm:scale-[0.78]">
+            <BrandLogo dark compact />
+          </div>
         </div>
 
-        {isMobile ? (
+        {isMobile && (
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
           >
             <X className="h-5 w-5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden shrink-0 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:block"
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         )}
       </div>
