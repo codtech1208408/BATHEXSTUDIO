@@ -12,7 +12,8 @@ export type PageRoute =
   | 'order-confirmation'
   | 'account'
   | 'booking'
-  | 'staff';
+  | 'staff'
+  | 'admin';
 
 export interface RenovationPackage {
   id: 'classic' | 'premium' | 'suite';

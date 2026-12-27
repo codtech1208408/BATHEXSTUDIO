@@ -10,6 +10,7 @@ import { ServiceModal } from './components/ServiceModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
+import { AdminPanelPage } from './pages/AdminPanelPage';
 import { BookingPage } from './pages/BookingPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -102,6 +103,19 @@ const MainShell: React.FC = () => {
         return <HomePage />;
     }
   };
+
+  if (currentPage === 'admin') {
+    return (
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F4F6FA]">
+        <AdminPanelPage />
+        {toastMessage && (
+          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-gold bg-navy px-5 py-2.5 text-xs font-bold text-gold-light shadow-xl">
+            {toastMessage}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (currentPage === 'staff') {
     return (

@@ -102,8 +102,10 @@ const INITIAL_BOOKINGS: BookingRecord[] = [
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const getInitialRoute = (): PageRoute => {
-    if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/staff')) {
-      return 'staff';
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/admin')) return 'admin';
+      if (path.startsWith('/staff')) return 'staff';
     }
     return 'home';
   };
@@ -142,7 +144,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     const onPopState = () => {
-      if (window.location.pathname.toLowerCase().startsWith('/staff')) {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/admin')) {
+        setCurrentPage('admin');
+      } else if (path.startsWith('/staff')) {
         setCurrentPage('staff');
       } else {
         setCurrentPage('home');
@@ -155,7 +160,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const navigate = (page: PageRoute) => {
     setCurrentPage(page);
     if (typeof window !== 'undefined') {
-      const targetPath = page === 'staff' ? '/staff' : '/';
+      const targetPath = page === 'admin' ? '/admin' : page === 'staff' ? '/staff' : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }

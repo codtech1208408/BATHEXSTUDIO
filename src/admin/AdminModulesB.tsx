@@ -1,0 +1,633 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Download,
+  Eye,
+  Plus,
+  Search,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import {
+  AdminCustomer,
+  AdminEnquiry,
+  AdminInventoryItem,
+  AdminPayment,
+  AdminQuotation,
+  AdminStaffMember,
+  AdminSupplier,
+} from './adminData';
+
+/* -------------------------------------------------------------------------- */
+/* 7. CUSTOMERS MANAGEMENT                                                     */
+/* -------------------------------------------------------------------------- */
+export const CustomersModule: React.FC<{
+  customers: AdminCustomer[];
+  setCustomers: React.Dispatch<React.SetStateAction<AdminCustomer[]>>;
+  onNotify: (msg: string) => void;
+}> = ({ customers, setCustomers, onNotify }) => {
+  const [search, setSearch] = useState('');
+  const [cityFilter, setCityFilter] = useState('All');
+  const [selected, setSelected] = useState<AdminCustomer | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+
+  const cities = ['All', ...Array.from(new Set(customers.map((c) => c.city)))];
+  const filtered = customers.filter((c) => {
+    const mSearch = c.name.toLowerCase().includes(search.toLowerCase()) || c.phone.includes(search);
+    const mCity = cityFilter === 'All' || c.city === cityFilter;
+    return mSearch && mCity;
+  });
+
+  const saveNotes = () => {
+    if (!selected) return;
+    setCustomers((prev) => prev.map((c) => (c.id === selected.id ? { ...c, notes: noteDraft } : c)));
+    setSelected({ ...selected, notes: noteDraft });
+    onNotify(`Saved notes for ${selected.name}`);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Customer Management</h1>
+          <p className="text-xs text-slate-500">Customer profiles, order &amp; project history, payments, enquiries &amp; internal notes.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customer..." className="rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs" />
+          </div>
+          <select value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold">
+            {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-xs">
+            <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">City</th>
+                <th className="px-4 py-3">Orders / Projects</th>
+                <th className="px-4 py-3">Total Spent</th>
+                <th className="px-4 py-3 text-right">Profile</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((cust) => (
+                <tr key={cust.id} className="hover:bg-slate-50/70">
+                  <td className="px-4 py-3 font-bold text-slate-900">{cust.name}<div className="text-[10px] font-normal text-slate-400">{cust.id}</div></td>
+                  <td className="px-4 py-3 text-slate-600">{cust.phone}<div className="text-[11px] text-slate-400">{cust.email}</div></td>
+                  <td className="px-4 py-3 text-slate-700">{cust.city}</td>
+                  <td className="px-4 py-3 text-slate-700">{cust.totalOrders} Orders • {cust.totalProjects} Projects</td>
+                  <td className="px-4 py-3 font-extrabold text-navy">₹{cust.totalSpent.toLocaleString('en-IN')}</td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelected(cust);
+                        setNoteDraft(cust.notes);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      <Eye className="h-3.5 w-3.5" /> View 360°
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">{selected.name} ({selected.id})</h3>
+                <p className="text-xs text-slate-500">{selected.phone} • {selected.email} • {selected.city}</p>
+              </div>
+              <button type="button" onClick={() => setSelected(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+              <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Order History</p>{selected.orderHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+              <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Project History</p>{selected.projectHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+              <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Payment History</p>{selected.paymentHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+              <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Enquiry History</p>{selected.enquiryHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+            </div>
+            <div className="mt-4 text-xs">
+              <label className="mb-1 block font-bold text-slate-700">Customer Notes</label>
+              <textarea rows={2} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <div className="mt-2 flex justify-end">
+                <button type="button" onClick={saveNotes} className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save Notes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 8. ENQUIRIES & LEAD MANAGEMENT                                              */
+/* -------------------------------------------------------------------------- */
+export const EnquiriesModule: React.FC<{
+  enquiries: AdminEnquiry[];
+  setEnquiries: React.Dispatch<React.SetStateAction<AdminEnquiry[]>>;
+  staffList: AdminStaffMember[];
+  onConvertToCustomer: (enq: AdminEnquiry) => void;
+  onNotify: (msg: string) => void;
+}> = ({ enquiries, setEnquiries, staffList, onConvertToCustomer, onNotify }) => {
+  const [typeFilter, setTypeFilter] = useState('All');
+
+  const types = ['All', 'Website Enquiry', 'Product Enquiry', 'Package Enquiry', 'Bathroom Renovation', 'Site Inspection'];
+  const filtered = enquiries.filter((e) => typeFilter === 'All' || e.type === typeFilter);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Enquiries &amp; Lead Management</h1>
+          <p className="text-xs text-slate-500">Assign leads to sales staff, track follow-up dates &amp; convert enquiries to customers.</p>
+        </div>
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold">
+          {types.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </div>
+
+      <div className="space-y-3">
+        {filtered.map((enq) => (
+          <div key={enq.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-navy">{enq.id}</span>
+                  <h3 className="text-sm font-extrabold text-slate-900">{enq.name}</h3>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">{enq.type}</span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">{enq.status}</span>
+                </div>
+                <p className="mt-1 text-xs font-medium text-slate-700">{enq.subject} • Budget: <span className="font-bold">{enq.budget}</span> • {enq.location}</p>
+                <p className="mt-1 text-[11px] text-slate-500">Follow-up: {enq.followUpDate} • Notes: {enq.notes}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={enq.assignedTo}
+                  onChange={(e) => {
+                    setEnquiries((prev) => prev.map((x) => (x.id === enq.id ? { ...x, assignedTo: e.target.value } : x)));
+                    onNotify(`Lead ${enq.id} assigned to ${e.target.value}`);
+                  }}
+                  className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold"
+                >
+                  {staffList.map((st) => <option key={st.id} value={st.name}>{st.name}</option>)}
+                </select>
+                <select
+                  value={enq.status}
+                  onChange={(e) => {
+                    setEnquiries((prev) => prev.map((x) => (x.id === enq.id ? { ...x, status: e.target.value as AdminEnquiry['status'] } : x)));
+                    onNotify(`Lead ${enq.id} marked ${e.target.value}`);
+                  }}
+                  className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold"
+                >
+                  {['New', 'Follow-up', 'Contacted', 'Converted', 'Closed'].map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+                {enq.status !== 'Converted' && (
+                  <button
+                    type="button"
+                    onClick={() => onConvertToCustomer(enq)}
+                    className="rounded-xl bg-[#0F1E36] px-3 py-1.5 text-xs font-bold text-[#E5B85B]"
+                  >
+                    Convert to Customer
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 9. STAFF MANAGEMENT                                                         */
+/* -------------------------------------------------------------------------- */
+export const StaffModule: React.FC<{
+  staffList: AdminStaffMember[];
+  setStaffList: React.Dispatch<React.SetStateAction<AdminStaffMember[]>>;
+  openAddOnMount?: boolean;
+  onClearOpenAdd?: () => void;
+  onNotify: (msg: string) => void;
+}> = ({ staffList, setStaffList, openAddOnMount, onClearOpenAdd, onNotify }) => {
+  const [modalOpen, setModalOpen] = useState(Boolean(openAddOnMount));
+  const [form, setForm] = useState({
+    name: '',
+    role: 'Field Technician',
+    department: 'Field Operations' as AdminStaffMember['department'],
+    phone: '',
+    email: '',
+  });
+
+  React.useEffect(() => {
+    if (openAddOnMount) {
+      setModalOpen(true);
+      onClearOpenAdd?.();
+    }
+  }, [openAddOnMount, onClearOpenAdd]);
+
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newStaff: AdminStaffMember = {
+      id: `STF-${1055 + staffList.length}`,
+      name: form.name,
+      role: form.role,
+      department: form.department,
+      phone: form.phone || '+91 98450 00000',
+      email: form.email || 'staff@bathexstudio.in',
+      assignedProjects: 0,
+      completedTasks: 0,
+      rating: 5.0,
+      active: true,
+      permissions: ['View Projects', 'Update Progress'],
+    };
+    setStaffList((prev) => [newStaff, ...prev]);
+    onNotify(`Added staff member ${newStaff.name} (${newStaff.id})`);
+    setModalOpen(false);
+    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '' });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Staff Management</h1>
+          <p className="text-xs text-slate-500">Manage staff profiles, departments, role-based permissions &amp; performance reports.</p>
+        </div>
+        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+          <UserPlus className="h-4 w-4 text-[#E5B85B]" /> Add Staff
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {staffList.map((st) => (
+          <div key={st.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1E36] text-sm font-extrabold text-[#E5B85B]">
+                  {st.name.split(' ').map((n) => n[0]).join('')}
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">{st.name}</h3>
+                  <p className="text-xs text-slate-500">{st.role} • {st.id}</p>
+                  <p className="text-[11px] font-semibold text-blue-600">{st.department}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStaffList((prev) => prev.map((s) => (s.id === st.id ? { ...s, active: !s.active } : s)))}
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+              >
+                {st.active ? 'Active' : 'Inactive'}
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center text-xs">
+              <div><p className="text-[10px] text-slate-400">Projects</p><p className="font-extrabold text-slate-900">{st.assignedProjects}</p></div>
+              <div><p className="text-[10px] text-slate-400">Tasks Done</p><p className="font-extrabold text-slate-900">{st.completedTasks}</p></div>
+              <div><p className="text-[10px] text-slate-400">Rating</p><p className="font-extrabold text-amber-600">★ {st.rating}</p></div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {st.permissions.map((perm) => (
+                <span key={perm} className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">{perm}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleAdd} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">Add Staff Member</h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full Name" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <input required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} placeholder="Role Title" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <select value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value as AdminStaffMember['department'] })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                <option value="Field Operations">Field Operations</option>
+                <option value="Design & Planning">Design &amp; Planning</option>
+                <option value="Sales & Consultation">Sales &amp; Consultation</option>
+                <option value="Quality & Support">Quality &amp; Support</option>
+              </select>
+              <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email Address" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Create Staff</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 10. INVENTORY, STOCK & SUPPLIERS                                            */
+/* -------------------------------------------------------------------------- */
+export const InventoryModule: React.FC<{
+  inventory: AdminInventoryItem[];
+  setInventory: React.Dispatch<React.SetStateAction<AdminInventoryItem[]>>;
+  suppliers: AdminSupplier[];
+  onNotify: (msg: string) => void;
+}> = ({ inventory, setInventory, suppliers, onNotify }) => {
+  const [tab, setTab] = useState<'stock' | 'suppliers'>('stock');
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-extrabold text-slate-900">Inventory, Stock &amp; Suppliers</h1>
+        <p className="text-xs text-slate-500">Monitor stock thresholds, restock low inventory &amp; manage vendor suppliers.</p>
+      </div>
+
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setTab('stock')} className={`rounded-xl px-4 py-2 text-xs font-bold ${tab === 'stock' ? 'bg-[#0F1E36] text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>
+          Stock Levels ({inventory.length})
+        </button>
+        <button type="button" onClick={() => setTab('suppliers')} className={`rounded-xl px-4 py-2 text-xs font-bold ${tab === 'suppliers' ? 'bg-[#0F1E36] text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>
+          Suppliers ({suppliers.length})
+        </button>
+      </div>
+
+      {tab === 'stock' ? (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-xs">
+              <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Item / SKU</th>
+                  <th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3">Stock</th>
+                  <th className="px-4 py-3">Supplier</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {inventory.map((item) => {
+                  const low = item.currentStock <= item.minThreshold;
+                  return (
+                    <tr key={item.id}>
+                      <td className="px-4 py-3 font-bold text-slate-900">{item.name}<div className="font-mono text-[10px] font-normal text-slate-400">{item.sku}</div></td>
+                      <td className="px-4 py-3 text-slate-600">{item.category}</td>
+                      <td className="px-4 py-3 font-extrabold text-slate-900">{item.currentStock} {item.unit}</td>
+                      <td className="px-4 py-3 text-slate-700">{item.supplier}</td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${low ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                          {low ? 'Low Stock' : 'In Stock'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInventory((prev) => prev.map((x) => (x.id === item.id ? { ...x, currentStock: x.currentStock + 20, lastRestocked: '27 Dec 2026' } : x)));
+                            onNotify(`Restocked +20 ${item.unit} of ${item.name}`);
+                          }}
+                          className="rounded-lg bg-[#0F1E36] px-3 py-1 text-[11px] font-bold text-white"
+                        >
+                          + Restock 20
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {suppliers.map((sup) => (
+            <div key={sup.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 className="text-sm font-extrabold text-slate-900">{sup.name}</h3>
+              <p className="mt-0.5 text-xs font-semibold text-blue-600">{sup.category}</p>
+              <p className="mt-2 text-xs text-slate-600">Contact: {sup.contactPerson} • {sup.phone}</p>
+              <p className="text-xs text-slate-500">Location: {sup.city}</p>
+              <p className="mt-3 text-[11px] font-bold text-navy">{sup.activeOrders} Active Purchase Orders</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 11. PAYMENTS & TRANSACTIONS                                                 */
+/* -------------------------------------------------------------------------- */
+export const PaymentsModule: React.FC<{
+  payments: AdminPayment[];
+  setPayments: React.Dispatch<React.SetStateAction<AdminPayment[]>>;
+  onNotify: (msg: string) => void;
+}> = ({ payments, setPayments, onNotify }) => {
+  const received = payments.filter((p) => p.status === 'Received').reduce((s, p) => s + p.amount, 0);
+  const pending = payments.filter((p) => p.status === 'Pending').reduce((s, p) => s + p.amount, 0);
+  const refunded = payments.filter((p) => p.status === 'Refunded').reduce((s, p) => s + p.amount, 0);
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-extrabold text-slate-900">Payments &amp; Transactions</h1>
+        <p className="text-xs text-slate-500">Track received, pending, advance, partial payments, refunds &amp; payment receipts.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+          <p className="text-xs font-semibold text-emerald-700">Total Received</p>
+          <p className="mt-1 text-xl font-extrabold text-slate-900">₹{received.toLocaleString('en-IN')}</p>
+        </div>
+        <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
+          <p className="text-xs font-semibold text-amber-700">Pending Payments</p>
+          <p className="mt-1 text-xl font-extrabold text-slate-900">₹{pending.toLocaleString('en-IN')}</p>
+        </div>
+        <div className="rounded-2xl border border-rose-100 bg-rose-50/70 p-4">
+          <p className="text-xs font-semibold text-rose-700">Total Refunds</p>
+          <p className="mt-1 text-xl font-extrabold text-slate-900">₹{refunded.toLocaleString('en-IN')}</p>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[740px] text-left text-xs">
+            <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Transaction ID</th>
+                <th className="px-4 py-3">Ref</th>
+                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Type / Method</th>
+                <th className="px-4 py-3">Amount</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {payments.map((pay) => (
+                <tr key={pay.id}>
+                  <td className="px-4 py-3 font-bold text-navy">{pay.id}<div className="text-[10px] font-normal text-slate-400">{pay.date}</div></td>
+                  <td className="px-4 py-3 font-semibold text-slate-700">{pay.orderOrProjectId}</td>
+                  <td className="px-4 py-3 text-slate-800">{pay.customer}</td>
+                  <td className="px-4 py-3 text-slate-600">{pay.type} • {pay.method}</td>
+                  <td className="px-4 py-3 font-extrabold text-slate-900">₹{pay.amount.toLocaleString('en-IN')}</td>
+                  <td className="px-4 py-3">
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${pay.status === 'Received' ? 'bg-emerald-50 text-emerald-700' : pay.status === 'Pending' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
+                      {pay.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex gap-1.5">
+                      <button type="button" onClick={() => onNotify(`Receipt downloaded for ${pay.id}`)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                        Receipt
+                      </button>
+                      {pay.status === 'Pending' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPayments((prev) => prev.map((x) => (x.id === pay.id ? { ...x, status: 'Received' } : x)));
+                            onNotify(`Marked ${pay.id} as Received`);
+                          }}
+                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                        >
+                          Mark Paid
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 12. QUOTATIONS & INVOICES                                                   */
+/* -------------------------------------------------------------------------- */
+export const QuotationsModule: React.FC<{
+  quotations: AdminQuotation[];
+  setQuotations: React.Dispatch<React.SetStateAction<AdminQuotation[]>>;
+  onNotify: (msg: string) => void;
+}> = ({ quotations, setQuotations, onNotify }) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [form, setForm] = useState({ customer: '', projectTitle: '', material: '100000', labour: '35000', discount: '5000', tax: '18' });
+
+  const createQuotation = (e: React.FormEvent) => {
+    e.preventDefault();
+    const mat = Number(form.material) || 0;
+    const lab = Number(form.labour) || 0;
+    const disc = Number(form.discount) || 0;
+    const tax = Number(form.tax) || 18;
+    const sub = Math.max(0, mat + lab - disc);
+    const total = Math.round(sub * (1 + tax / 100));
+
+    const newQ: AdminQuotation = {
+      id: `QT-2026-0${95 + quotations.length}`,
+      customer: form.customer,
+      projectTitle: form.projectTitle,
+      materialCharge: mat,
+      labourCharge: lab,
+      discount: disc,
+      taxPercent: tax,
+      total,
+      status: 'Sent',
+      date: '27 Dec 2026',
+    };
+    setQuotations((prev) => [newQ, ...prev]);
+    onNotify(`Created quotation ${newQ.id} (₹${total.toLocaleString('en-IN')})`);
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Quotations &amp; Invoices</h1>
+          <p className="text-xs text-slate-500">Create itemized material &amp; labour quotations, convert to GST invoices &amp; download PDFs.</p>
+        </div>
+        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Create Quotation
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {quotations.map((q) => (
+          <div key={q.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="font-bold text-navy">{q.id}</span>
+                <h3 className="text-sm font-extrabold text-slate-900">{q.projectTitle}</h3>
+                <p className="text-xs text-slate-500">{q.customer} • {q.date}</p>
+              </div>
+              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">{q.status}</span>
+            </div>
+            <div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-xs">
+              <div className="flex justify-between"><span className="text-slate-500">Materials:</span><span className="font-semibold">₹{q.materialCharge.toLocaleString('en-IN')}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Labour:</span><span className="font-semibold">₹{q.labourCharge.toLocaleString('en-IN')}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Discount:</span><span className="font-semibold text-emerald-700">-₹{q.discount.toLocaleString('en-IN')}</span></div>
+              <div className="flex justify-between border-t border-slate-200 pt-1.5 font-extrabold text-navy"><span>Total (incl. {q.taxPercent}% GST):</span><span>₹{q.total.toLocaleString('en-IN')}</span></div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => onNotify(`Downloaded PDF for ${q.id}`)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <Download className="h-3.5 w-3.5" /> PDF
+              </button>
+              {q.status !== 'Invoiced' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuotations((prev) => prev.map((x) => (x.id === q.id ? { ...x, status: 'Invoiced' } : x)));
+                    onNotify(`Generated GST Invoice from ${q.id}`);
+                  }}
+                  className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#0F1E36] py-2 text-xs font-bold text-[#E5B85B]"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Generate Invoice
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={createQuotation} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">New Quotation</h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+              <input required value={form.customer} onChange={(e) => setForm({ ...form, customer: e.target.value })} placeholder="Customer Name" className="col-span-2 rounded-xl border border-slate-200 px-3 py-2" />
+              <input required value={form.projectTitle} onChange={(e) => setForm({ ...form, projectTitle: e.target.value })} placeholder="Project Title" className="col-span-2 rounded-xl border border-slate-200 px-3 py-2" />
+              <div><label className="mb-1 block font-bold">Material (₹)</label><input type="number" value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold">Labour (₹)</label><input type="number" value={form.labour} onChange={(e) => setForm({ ...form, labour: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold">Discount (₹)</label><input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold">GST (%)</label><input type="number" value={form.tax} onChange={(e) => setForm({ ...form, tax: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Create &amp; Send</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
