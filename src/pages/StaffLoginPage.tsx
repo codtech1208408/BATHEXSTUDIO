@@ -145,9 +145,9 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
         {/* Subtle navy backdrop in center column so left & right bathroom stay bright */}
         <div className="absolute inset-0 bg-navy/25" />
 
-        <div className="relative z-10 w-full max-w-[290px] sm:max-w-[335px]">
-          {/* Centered Official BX Emblem + Brand Title */}
-          <div className="mb-2 flex flex-col items-center text-center sm:mb-3">
+        <div className="relative z-10 w-full max-w-[300px] sm:max-w-[345px]">
+          {/* Centered Official BX Emblem + Brand Title (solid navy backing prevents any overlap with bg image) */}
+          <div className="mx-auto mb-2 flex w-fit flex-col items-center rounded-xl bg-navy px-5 py-1.5 text-center sm:mb-3">
             <div className="mb-1 h-9 w-12 overflow-hidden rounded-lg bg-white px-1 py-0.5 shadow-md sm:h-11 sm:w-16">
               <img
                 src="/images/logo.png"
