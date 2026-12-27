@@ -223,7 +223,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
       : 0;
 
   return (
-    <div className="min-h-screen bg-cream pb-24">
+    <div className="min-h-screen bg-cream pb-24 md:pb-8">
       {/* Top Navy Staff Header */}
       <header className="sticky top-0 z-40 bg-navy px-2.5 py-2 text-white shadow-md sm:px-6 sm:py-2.5">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
@@ -307,7 +307,11 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                     setSelectedProjectId(null);
                     setActiveTab('dashboard');
                   }}
-                  className="gold-gradient block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-bold text-navy"
+                  className={`block w-full rounded-lg px-3.5 py-2.5 text-left text-sm ${
+                    activeTab === 'dashboard' && !selectedProject
+                      ? 'gold-gradient font-bold text-navy'
+                      : 'font-medium text-white/90 hover:bg-white/10'
+                  }`}
                 >
                   Staff Dashboard
                 </button>
@@ -318,9 +322,42 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                     setSelectedProjectId(null);
                     setActiveTab('projects');
                   }}
-                  className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-white/10"
+                  className={`block w-full rounded-lg px-3.5 py-2.5 text-left text-sm ${
+                    activeTab === 'projects' && !selectedProject
+                      ? 'gold-gradient font-bold text-navy'
+                      : 'font-medium text-white/90 hover:bg-white/10'
+                  }`}
                 >
                   My Assigned Projects
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    openProjectDetail(projects[0]);
+                  }}
+                  className={`block w-full rounded-lg px-3.5 py-2.5 text-left text-sm ${
+                    selectedProject
+                      ? 'gold-gradient font-bold text-navy'
+                      : 'font-medium text-white/90 hover:bg-white/10'
+                  }`}
+                >
+                  Update Progress
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSelectedProjectId(null);
+                    setActiveTab('gallery');
+                  }}
+                  className={`block w-full rounded-lg px-3.5 py-2.5 text-left text-sm ${
+                    activeTab === 'gallery' && !selectedProject
+                      ? 'gold-gradient font-bold text-navy'
+                      : 'font-medium text-white/90 hover:bg-white/10'
+                  }`}
+                >
+                  Site Gallery
                 </button>
                 <button
                   type="button"
@@ -329,7 +366,11 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                     setSelectedProjectId(null);
                     setActiveTab('profile');
                   }}
-                  className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-white/10"
+                  className={`block w-full rounded-lg px-3.5 py-2.5 text-left text-sm ${
+                    activeTab === 'profile' && !selectedProject
+                      ? 'gold-gradient font-bold text-navy'
+                      : 'font-medium text-white/90 hover:bg-white/10'
+                  }`}
                 >
                   My Profile
                 </button>
@@ -983,8 +1024,8 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
         )}
       </main>
 
-      {/* Fixed Bottom Navigation Bar matching reference */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-gold/25 bg-navy px-2 py-1.5 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.2)]">
+      {/* Fixed Bottom Navigation Bar (Mobile only; Desktop uses sidebar menu) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-gold/25 bg-navy px-2 py-1.5 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.2)] md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center">
           <button
             type="button"
