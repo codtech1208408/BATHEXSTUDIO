@@ -733,7 +733,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => openProjectDetail(projects[0])}
-                className="gold-gradient rounded-lg px-3 py-1.5 text-xs font-bold text-navy shadow-sm"
+                className="gold-gradient shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold text-navy shadow-sm"
               >
                 + Add Photo
               </button>
