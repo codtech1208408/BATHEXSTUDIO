@@ -136,7 +136,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
       )}
 
       {/* Main Luxury Bathroom Backdrop + Centered Staff Login Card */}
-      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-navy px-5 py-2 sm:py-4">
+      <main className="relative flex flex-1 flex-col items-center justify-end overflow-hidden bg-navy px-5 pb-0 pt-2 sm:justify-center sm:py-3">
         {/* Crisp Architectural 3-Column Backdrop: Left Mirror/Sink | Solid Navy Center Wall | Right Glass Shower */}
         <img
           src="/images/prod-mirror.png"
@@ -146,7 +146,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[22%] right-[22%] bg-navy sm:left-[34%] sm:right-[34%]"
+          className="pointer-events-none absolute left-[22%] right-[22%] top-0 h-[85%] bg-navy sm:left-[34%] sm:right-[34%]"
         />
         <img
           src="/images/pkg-classic.png"
