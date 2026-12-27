@@ -142,7 +142,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
           src="/images/gallery-hero.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[16%] object-cover object-right sm:w-[30%]"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[16%] object-cover object-[42%_center] sm:w-[30%]"
         />
         <div
           aria-hidden="true"
@@ -156,17 +156,13 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
         />
 
         <div className="relative z-10 w-full max-w-[295px] sm:max-w-[345px]">
-          {/* Centered Official BX Mark (no white box) + Brand Title */}
+          {/* Centered Official BX Mark (transparent background) + Brand Title */}
           <div className="mb-2.5 flex flex-col items-center text-center sm:mb-3.5">
-            <div className="mb-1 flex items-center justify-center">
-              <div className="relative h-10 w-16 overflow-hidden rounded-md sm:h-12 sm:w-20">
-                <img
-                  src="/images/logo.png"
-                  alt="BX Bathex Studio"
-                  className="h-[172%] w-full max-w-none object-cover object-top mix-blend-lighten"
-                />
-              </div>
-            </div>
+            <img
+              src="/images/bx-emblem.png"
+              alt="BX Bathex Studio"
+              className="mb-1 h-11 w-auto object-contain sm:h-14"
+            />
             <div className="text-base font-extrabold tracking-wide text-white sm:text-xl">
               BATHEX <span className="font-semibold text-gold-light">STUDIO</span>
             </div>
