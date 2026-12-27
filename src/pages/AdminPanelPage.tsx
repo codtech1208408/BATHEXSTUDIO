@@ -252,9 +252,9 @@ export const AdminPanelPage: React.FC = () => {
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-[#0C182D] text-slate-300">
       {/* Brand Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-3.5">
         <div className="min-w-0 flex-1">
-          <div className="origin-left scale-[0.76] sm:scale-[0.78]">
+          <div className="origin-left scale-[0.9] sm:scale-[0.94]">
             <BrandLogo dark compact />
           </div>
         </div>
@@ -404,7 +404,7 @@ export const AdminPanelPage: React.FC = () => {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 transition-all duration-200 lg:block ${
-          sidebarCollapsed ? 'w-20' : 'w-64'
+          sidebarCollapsed ? 'w-20' : 'w-72'
         }`}
       >
         <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>
