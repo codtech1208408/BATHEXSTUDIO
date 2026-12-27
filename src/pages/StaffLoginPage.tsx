@@ -136,34 +136,36 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
       )}
 
       {/* Main Luxury Bathroom Backdrop + Centered Staff Login Card */}
-      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-navy px-6 py-2 sm:py-4">
-        {/* Clean 3-panel architectural background: Left Mirror/Sink | Center Navy Wall | Right Glass Shower */}
+      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-navy px-5 py-2 sm:py-4">
+        {/* Crisp Architectural 3-Column Backdrop: Left Mirror/Sink | Solid Navy Center Wall | Right Glass Shower */}
         <img
           src="/images/gallery-hero.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[26%] object-cover object-center sm:w-[34%]"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[16%] object-cover object-right sm:w-[30%]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-[16%] right-[16%] bg-navy sm:left-[30%] sm:right-[30%]"
         />
         <img
           src="/images/pkg-classic.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[26%] object-cover object-left sm:w-[34%]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-navy/95 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[16%] object-cover object-left sm:w-[30%]"
         />
 
-        <div className="relative z-10 w-full max-w-[300px] sm:max-w-[345px]">
-          {/* Centered Official BX Emblem + Brand Title */}
-          <div className="mb-2 flex flex-col items-center text-center sm:mb-3">
-            <div className="mb-1 h-9 w-12 overflow-hidden rounded-lg bg-white px-1 py-0.5 shadow-md sm:h-11 sm:w-16">
-              <img
-                src="/images/logo.png"
-                alt="BX Bathex Studio"
-                className="h-[172%] w-full max-w-none object-cover object-top"
-              />
+        <div className="relative z-10 w-full max-w-[295px] sm:max-w-[345px]">
+          {/* Centered Official BX Mark (no white box) + Brand Title */}
+          <div className="mb-2.5 flex flex-col items-center text-center sm:mb-3.5">
+            <div className="mb-1 flex items-center justify-center">
+              <div className="relative h-10 w-16 overflow-hidden rounded-md sm:h-12 sm:w-20">
+                <img
+                  src="/images/logo.png"
+                  alt="BX Bathex Studio"
+                  className="h-[172%] w-full max-w-none object-cover object-top mix-blend-lighten"
+                />
+              </div>
             </div>
             <div className="text-base font-extrabold tracking-wide text-white sm:text-xl">
               BATHEX <span className="font-semibold text-gold-light">STUDIO</span>
