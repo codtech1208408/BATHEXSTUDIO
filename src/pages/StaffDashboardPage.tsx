@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Bell,
   Calendar,
+  CalendarX,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  RotateCw,
   Upload,
   User,
   Wrench,
@@ -698,8 +700,8 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
               </div>
 
               <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 shadow-sm">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm">
-                  <RefreshCw className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-navy shadow-sm">
+                  <RotateCw className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="text-xl font-bold text-navy">5</div>
@@ -723,7 +725,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
 
               <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5 shadow-sm">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 shadow-sm">
-                  <PauseCircle className="h-5 w-5" />
+                  <CalendarX className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="text-xl font-bold text-navy">1</div>
