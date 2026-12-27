@@ -20,6 +20,7 @@ import {
   Plus,
   RefreshCw,
   RotateCw,
+  Search,
   Upload,
   User,
   Wrench,
@@ -131,6 +132,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
     'dashboard' | 'projects' | 'update' | 'gallery' | 'profile'
   >('dashboard');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [projectSearch, setProjectSearch] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -184,14 +186,22 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
     return 'bg-amber-100 text-amber-800';
   };
 
-  const filteredProjects =
-    statusFilter === 'All'
-      ? projects
-      : projects.filter((p) =>
-          statusFilter === 'In Progress'
-            ? p.status === 'In Progress' || p.status === 'Work in Progress'
-            : p.status === statusFilter
-        );
+  const filteredProjects = projects.filter((p) => {
+    const matchStatus =
+      statusFilter === 'All'
+        ? true
+        : statusFilter === 'In Progress'
+        ? p.status === 'In Progress' || p.status === 'Work in Progress'
+        : p.status === statusFilter;
+    const q = projectSearch.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      p.id.toLowerCase().includes(q) ||
+      p.title.toLowerCase().includes(q) ||
+      p.location.toLowerCase().includes(q) ||
+      p.customerName.toLowerCase().includes(q);
+    return matchStatus && matchSearch;
+  });
 
   const progressSteps = [
     { label: 'Assigned', icon: Check },
@@ -566,6 +576,148 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
               </button>
             </form>
           </div>
+        ) : activeTab === 'projects' ? (
+          /* ================= DEDICATED PROJECTS TAB ================= */
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-xl font-bold text-navy sm:text-2xl">
+                  All Assigned Projects
+                </h1>
+                <p className="text-xs text-gray-500">
+                  Search, track progress, and update any assigned site
+                </p>
+              </div>
+              <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-gold-light">
+                {filteredProjects.length} Projects
+              </span>
+            </div>
+
+            {/* Search Bar */}
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={projectSearch}
+                onChange={(e) => setProjectSearch(e.target.value)}
+                placeholder="Search by PRJ ID, project, customer, or location..."
+                className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-xs text-navy shadow-sm focus:border-gold focus:outline-none sm:text-sm"
+              />
+            </div>
+
+            {/* Filter Pills */}
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+              {[
+                { id: 'All', label: 'All (12)' },
+                { id: 'In Progress', label: 'In Progress (5)' },
+                { id: 'Completed', label: 'Completed (6)' },
+                { id: 'On Hold', label: 'On Hold (1)' },
+              ].map((f) => {
+                const active = statusFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setStatusFilter(f.id)}
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'border-navy bg-navy text-white'
+                        : 'border-gray-200 bg-white text-navy hover:border-gold'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Expanded Project Cards with Progress Bar & Quick Contact */}
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {filteredProjects.map((proj) => (
+                <div
+                  key={proj.id}
+                  onClick={() => openProjectDetail(proj)}
+                  className="cursor-pointer rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-gold hover:shadow-card"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={proj.image}
+                        alt={proj.title}
+                        className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-gold-dark">
+                          {proj.id}
+                        </div>
+                        <div className="truncate text-sm font-bold text-navy">
+                          {proj.title}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500">
+                          <MapPin className="h-3 w-3 shrink-0 text-gold-dark" />
+                          <span className="truncate">{proj.location}</span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-navy">
+                          <User className="h-3 w-3 shrink-0 text-gold-dark" />
+                          <span>{proj.customerName}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${statusBadgeClass(
+                        proj.status
+                      )}`}
+                    >
+                      {proj.status}
+                    </span>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="mt-3">
+                    <div className="flex justify-between text-[11px] font-semibold text-gray-600">
+                      <span>Completion Progress</span>
+                      <span className="text-navy">{proj.progress}%</span>
+                    </div>
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+                      <div
+                        style={{ width: `${proj.progress}%` }}
+                        className="gold-gradient h-full rounded-full"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5">
+                    <div className="flex items-center gap-1 text-[11px] text-gray-500">
+                      <Clock className="h-3 w-3 text-gold-dark" />
+                      <span>Start: {proj.startDate}</span>
+                    </div>
+                    <div
+                      className="flex items-center gap-1.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <a
+                        href={`tel:${proj.customerPhone.replace(/\s+/g, '')}`}
+                        aria-label="Call Customer"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/40 bg-gold-soft text-gold-dark"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                      </a>
+                      <a
+                        href={`https://wa.me/${proj.customerPhone.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="WhatsApp Customer"
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         ) : activeTab === 'gallery' ? (
           /* ================= STAFF SITE PHOTO GALLERY TAB ================= */
           <div className="space-y-4">
@@ -743,7 +895,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setStatusFilter('All')}
+                  onClick={() => setActiveTab('projects')}
                   className="text-xs font-bold text-gold-dark hover:underline"
                 >
                   View All →
