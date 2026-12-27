@@ -534,13 +534,70 @@ export const NotificationsModule: React.FC<{
 /* -------------------------------------------------------------------------- */
 export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }> = ({ onNotify }) => {
   const [section, setSection] = useState<'banners' | 'branding' | 'about' | 'seo' | 'maintenance'>('banners');
+
+  // 1. Homepage Banners & Sections
+  const [heroImage, setHeroImage] = useState('/images/hero-banner-1.png');
   const [heroTitle, setHeroTitle] = useState('Transform Your Bathroom Into a Luxury Spa Sanctuary');
   const [heroSubtitle, setHeroSubtitle] = useState('Turnkey bathroom renovations in 15–21 days with transparent per sq. ft. pricing.');
-  const [contactPhone, setContactPhone] = useState('+91 98480 12345');
-  const [contactEmail, setContactEmail] = useState('hello@bathexstudio.in');
+  const [primaryCta, setPrimaryCta] = useState('Explore Packages');
+  const [secondaryCta, setSecondaryCta] = useState('Book Free Site Visit');
+  const [promoEnabled, setPromoEnabled] = useState(true);
+  const [promoText, setPromoText] = useState('New Year Offer: Flat 10% OFF on Turnkey Bathroom Packages • Code: BATHEX10');
+  const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>({
+    'How It Works': true,
+    'Services Section': true,
+    'Featured Products': true,
+    'Featured Packages': true,
+    'Gallery & Testimonials': true,
+  });
+
+  // 2. Logo, Menu & Footer
+  const [darkLogo, setDarkLogo] = useState('/images/bx-emblem.png');
+  const [lightLogo, setLightLogo] = useState('/images/logo-horizontal.png');
+  const [navItems, setNavItems] = useState([
+    { label: 'Home', visible: true },
+    { label: 'Products', visible: true },
+    { label: 'Packages', visible: true },
+    { label: 'How It Works', visible: true },
+    { label: 'Gallery', visible: true },
+    { label: 'About Us', visible: true },
+    { label: 'Contact', visible: true },
+  ]);
+  const [newNavLabel, setNewNavLabel] = useState('');
+  const [footerTagline, setFooterTagline] = useState('Where Luxury Meets Comfort — Turnkey Bathroom Design & Renovation Studio.');
+  const [copyrightText, setCopyrightText] = useState('© 2026 Bathex Studio. All rights reserved.');
+  const [socialLinks, setSocialLinks] = useState({
+    instagram: 'https://instagram.com/bathexstudio',
+    facebook: 'https://facebook.com/bathexstudio',
+    youtube: 'https://youtube.com/@bathexstudio',
+    whatsapp: '+91 98480 12345',
+  });
+
+  // 3. About Us & Contact
+  const [aboutImage, setAboutImage] = useState('/images/hero-bathroom.png');
   const [aboutText, setAboutText] = useState('Bathex Studio is South India’s premier turnkey bathroom design & renovation studio with 1000+ homes delivered.');
+  const [statsDelivered, setStatsDelivered] = useState('1000+ Homes Delivered');
+  const [statsWarranty, setStatsWarranty] = useState('5-Year Waterproofing Warranty');
+  const [contactPhone, setContactPhone] = useState('+91 98480 12345');
+  const [whatsappNumber, setWhatsappNumber] = useState('+91 98480 12345');
+  const [contactEmail, setContactEmail] = useState('hello@bathexstudio.in');
+  const [studioAddress, setStudioAddress] = useState('Plot 42, Road No. 12, Banjara Hills, Hyderabad - 500034');
+  const [workingHours, setWorkingHours] = useState('Mon – Sun: 10:00 AM – 8:00 PM');
+  const [mapsUrl, setMapsUrl] = useState('https://maps.google.com/?q=Bathex+Studio+Hyderabad');
+
+  // 4. SEO Settings
   const [seoTitle, setSeoTitle] = useState('Bathex Studio | Luxury Bathroom Renovation & Sanitaryware');
+  const [seoDescription, setSeoDescription] = useState('Turnkey bathroom renovations in 15–21 days with transparent per sq. ft. pricing, 3D design visualization, and luxury sanitaryware.');
+  const [seoKeywords, setSeoKeywords] = useState('bathroom renovation hyderabad, luxury sanitaryware, turnkey bathroom makeover, bathex studio');
+  const [canonicalUrl, setCanonicalUrl] = useState('https://bathexstudio.vercel.app');
+  const [ogImage, setOgImage] = useState('/images/pkg-suite.png');
+
+  // 5. Maintenance Mode
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceTitle, setMaintenanceTitle] = useState('We Are Upgrading Our Studio Experience');
+  const [maintenanceMsg, setMaintenanceMsg] = useState('Bathex Studio is undergoing scheduled maintenance and will be back online shortly.');
+  const [backOnlineTime, setBackOnlineTime] = useState('28 Dec 2026, 06:00 AM IST');
+  const [allowAdminBypass, setAllowAdminBypass] = useState(true);
 
   return (
     <div className="space-y-4">
@@ -568,47 +625,190 @@ export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-xs space-y-4">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-xs shadow-sm">
         {section === 'banners' && (
-          <>
-            <div><label className="mb-1 block font-bold">Hero Banner Headline</label><input value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-            <div><label className="mb-1 block font-bold">Hero Banner Subtitle</label><textarea rows={2} value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {['Services Section', 'Featured Products', 'Featured Packages', 'Gallery & Testimonials'].map((blk) => (
-                <label key={blk} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 font-semibold">
-                  <input type="checkbox" defaultChecked /> {blk}
-                </label>
-              ))}
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1.5 block font-bold text-slate-800">Hero Banner Image</label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <img src={heroImage} alt="Hero Banner Preview" className="h-24 w-44 shrink-0 rounded-xl border border-slate-200 object-cover" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setHeroImage(URL.createObjectURL(f));
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                />
+              </div>
             </div>
-          </>
-        )}
-        {section === 'branding' && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-4"><p className="font-bold text-slate-800">Website Logo</p><img src="/images/bx-emblem.png" alt="Logo" className="mt-2 h-14 rounded-lg bg-[#0F1E36] p-2" /></div>
-            <div className="rounded-xl border border-slate-200 p-4"><p className="font-bold text-slate-800">Header Navigation Links</p><p className="mt-2 text-slate-600">Home, Products, Packages, How It Works, Gallery, About Us, Contact</p></div>
-          </div>
-        )}
-        {section === 'about' && (
-          <>
-            <div><label className="mb-1 block font-bold">About Us Copy</label><textarea rows={3} value={aboutText} onChange={(e) => setAboutText(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            <div>
+              <label className="mb-1 block font-bold text-slate-800">Hero Banner Headline</label>
+              <input value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+            </div>
+            <div>
+              <label className="mb-1 block font-bold text-slate-800">Hero Banner Subtitle</label>
+              <textarea rows={2} value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div><label className="mb-1 block font-bold">Support Phone</label><input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-              <div><label className="mb-1 block font-bold">Support Email</label><input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Primary CTA Button Text</label><input value={primaryCta} onChange={(e) => setPrimaryCta(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Secondary CTA Button Text</label><input value={secondaryCta} onChange={(e) => setSecondaryCta(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
             </div>
-          </>
-        )}
-        {section === 'seo' && (
-          <div><label className="mb-1 block font-bold">Meta Title</label><input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-        )}
-        {section === 'maintenance' && (
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center gap-3"><Globe className="h-5 w-5 text-navy" /><div><p className="font-bold text-slate-900">Website Maintenance Mode</p><p className="text-slate-500">Temporarily show maintenance notice to public visitors.</p></div></div>
-            <button type="button" onClick={() => setMaintenanceMode((m) => !m)} className={`rounded-full px-4 py-1.5 font-bold ${maintenanceMode ? 'bg-rose-600 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
-              {maintenanceMode ? 'Enabled' : 'Live (Off)'}
-            </button>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-800">Top Announcement / Promo Strip</span>
+                <button type="button" onClick={() => setPromoEnabled((v) => !v)} className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${promoEnabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
+                  {promoEnabled ? 'Visible' : 'Hidden'}
+                </button>
+              </div>
+              <input value={promoText} onChange={(e) => setPromoText(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2" />
+            </div>
+            <div>
+              <p className="mb-2 font-bold text-slate-800">Homepage Sections Visibility</p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {Object.keys(visibleSections).map((blk) => (
+                  <label key={blk} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={visibleSections[blk]}
+                      onChange={() => setVisibleSections((prev) => ({ ...prev, [blk]: !prev[blk] }))}
+                    />{' '}
+                    {blk}
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         )}
-        <div className="flex justify-end">
+
+        {section === 'branding' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2.5 rounded-xl border border-slate-200 p-4">
+                <p className="font-bold text-slate-800">Dark Header / Footer Logo</p>
+                <img src={darkLogo} alt="Dark Logo" className="h-14 rounded-lg bg-[#0F1E36] p-2 object-contain" />
+                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setDarkLogo(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+              </div>
+              <div className="space-y-2.5 rounded-xl border border-slate-200 p-4">
+                <p className="font-bold text-slate-800">Light Background Horizontal Logo</p>
+                <img src={lightLogo} alt="Light Logo" className="h-14 rounded-lg border border-slate-100 bg-white p-2 object-contain" />
+                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setLightLogo(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <p className="font-bold text-slate-800">Header Navigation Menu Items</p>
+              <div className="flex flex-wrap gap-2">
+                {navItems.map((item, idx) => (
+                  <div key={`${item.label}-${idx}`} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+                    <input
+                      type="checkbox"
+                      checked={item.visible}
+                      onChange={() => setNavItems((prev) => prev.map((x, i) => (i === idx ? { ...x, visible: !x.visible } : x)))}
+                    />
+                    <span className={item.visible ? 'font-bold text-slate-800' : 'text-slate-400 line-through'}>{item.label}</span>
+                    <button type="button" onClick={() => setNavItems((prev) => prev.filter((_, i) => i !== idx))} className="text-rose-500 hover:text-rose-700">×</button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input value={newNavLabel} onChange={(e) => setNewNavLabel(e.target.value)} placeholder="Add new menu link (e.g. Offers)" className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newNavLabel.trim()) return;
+                    setNavItems((prev) => [...prev, { label: newNavLabel.trim(), visible: true }]);
+                    setNewNavLabel('');
+                  }}
+                  className="rounded-xl bg-[#0F1E36] px-3.5 py-1.5 font-bold text-white"
+                >
+                  + Add Link
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <p className="font-bold text-slate-800">Footer Content &amp; Social Media Links</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div><label className="mb-1 block font-semibold">Footer Brand Tagline</label><input value={footerTagline} onChange={(e) => setFooterTagline(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+                <div><label className="mb-1 block font-semibold">Copyright Text</label><input value={copyrightText} onChange={(e) => setCopyrightText(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+                <div><label className="mb-1 block font-semibold">Instagram URL</label><input value={socialLinks.instagram} onChange={(e) => setSocialLinks({ ...socialLinks, instagram: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+                <div><label className="mb-1 block font-semibold">Facebook URL</label><input value={socialLinks.facebook} onChange={(e) => setSocialLinks({ ...socialLinks, facebook: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+                <div><label className="mb-1 block font-semibold">YouTube URL</label><input value={socialLinks.youtube} onChange={(e) => setSocialLinks({ ...socialLinks, youtube: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+                <div><label className="mb-1 block font-semibold">Footer WhatsApp</label><input value={socialLinks.whatsapp} onChange={(e) => setSocialLinks({ ...socialLinks, whatsapp: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {section === 'about' && (
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1.5 block font-bold text-slate-800">About Us Studio Image</label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <img src={aboutImage} alt="About Studio" className="h-20 w-32 shrink-0 rounded-xl border border-slate-200 object-cover" />
+                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setAboutImage(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
+              </div>
+            </div>
+            <div><label className="mb-1 block font-bold text-slate-800">About Us Copy</label><textarea rows={3} value={aboutText} onChange={(e) => setAboutText(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><label className="mb-1 block font-bold text-slate-800">Highlight Stat 1</label><input value={statsDelivered} onChange={(e) => setStatsDelivered(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Highlight Stat 2</label><input value={statsWarranty} onChange={(e) => setStatsWarranty(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Support Phone</label><input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">WhatsApp Number</label><input value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Support Email</label><input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Working Hours</label><input value={workingHours} onChange={(e) => setWorkingHours(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div className="sm:col-span-2"><label className="mb-1 block font-bold text-slate-800">Showroom Address</label><input value={studioAddress} onChange={(e) => setStudioAddress(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div className="sm:col-span-2"><label className="mb-1 block font-bold text-slate-800">Google Maps Link</label><input value={mapsUrl} onChange={(e) => setMapsUrl(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            </div>
+          </div>
+        )}
+
+        {section === 'seo' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2"><label className="mb-1 block font-bold text-slate-800">Meta Title</label><input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div className="sm:col-span-2"><label className="mb-1 block font-bold text-slate-800">Meta Description</label><textarea rows={2} value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">SEO Keywords</label><input value={seoKeywords} onChange={(e) => setSeoKeywords(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Canonical URL</label><input value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            </div>
+            <div>
+              <label className="mb-1.5 block font-bold text-slate-800">Social Share (OG) Image</label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <img src={ogImage} alt="OG Preview" className="h-20 w-36 shrink-0 rounded-xl border border-slate-200 object-cover" />
+                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setOgImage(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <p className="text-[10px] font-bold uppercase text-slate-400">Google Search Snippet Preview</p>
+              <p className="mt-1 text-sm font-bold text-blue-700">{seoTitle}</p>
+              <p className="text-[11px] text-emerald-700">{canonicalUrl}</p>
+              <p className="mt-0.5 text-xs text-slate-600">{seoDescription}</p>
+            </div>
+          </div>
+        )}
+
+        {section === 'maintenance' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+              <div className="flex items-center gap-3"><Globe className="h-5 w-5 text-navy" /><div><p className="font-bold text-slate-900">Website Maintenance Mode</p><p className="text-slate-500">Temporarily show maintenance notice to public visitors.</p></div></div>
+              <button type="button" onClick={() => setMaintenanceMode((m) => !m)} className={`rounded-full px-4 py-1.5 font-bold ${maintenanceMode ? 'bg-rose-600 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
+                {maintenanceMode ? 'Enabled' : 'Live (Off)'}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><label className="mb-1 block font-bold text-slate-800">Maintenance Title</label><input value={maintenanceTitle} onChange={(e) => setMaintenanceTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold text-slate-800">Expected Back-Online Time</label><input value={backOnlineTime} onChange={(e) => setBackOnlineTime(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div className="sm:col-span-2"><label className="mb-1 block font-bold text-slate-800">Maintenance Message</label><textarea rows={2} value={maintenanceMsg} onChange={(e) => setMaintenanceMsg(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+            </div>
+            <label className="flex items-center gap-2 font-semibold text-slate-700">
+              <input type="checkbox" checked={allowAdminBypass} onChange={(e) => setAllowAdminBypass(e.target.checked)} /> Allow Admin &amp; Staff (`/admin`, `/staff`) to bypass maintenance screen
+            </label>
+          </div>
+        )}
+
+        <div className="flex justify-end border-t border-slate-100 pt-3">
           <button type="button" onClick={() => onNotify('Website CMS changes published')} className="rounded-xl bg-[#0F1E36] px-4 py-2 font-bold text-white">Save &amp; Publish</button>
         </div>
       </div>
