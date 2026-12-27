@@ -819,11 +819,11 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
           /* ================= STAFF DASHBOARD VIEW ================= */
           <div className="space-y-5">
             {/* Greeting Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-navy px-5 py-5 text-white shadow-card sm:p-7">
+            <div className="relative overflow-hidden rounded-2xl bg-navy px-5 py-6 text-white shadow-card sm:p-7">
               <img
                 src="/images/pkg-classic.png"
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover object-[right_58%] opacity-90"
+                className="absolute inset-0 h-full w-full object-cover object-[right_30%] opacity-90"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-navy from-30% via-navy/80 via-55% to-navy/10" />
               <div className="relative z-10 pr-2">
