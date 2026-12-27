@@ -15,8 +15,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <img
           src="/images/bx-emblem.png"
           alt="BX Bathex Studio"
-          className={`shrink-0 object-contain drop-shadow-[0_0_2px_rgba(230,198,119,0.85)] ${
-            compact ? 'h-9 w-auto' : 'h-12 w-auto sm:h-14'
+          className={`shrink-0 object-contain brightness-110 contrast-110 drop-shadow-[0_0_6px_rgba(255,255,255,0.45)] ${
+            compact ? 'h-11 w-auto' : 'h-14 w-auto sm:h-16'
           }`}
         />
         <div className="flex flex-col items-center leading-none">
