@@ -862,60 +862,142 @@ export const CategoriesModule: React.FC<{
   setCategories: React.Dispatch<React.SetStateAction<AdminCategory[]>>;
   onNotify: (msg: string) => void;
 }> = ({ categories, setCategories, onNotify }) => {
-  const [name, setName] = useState('');
-  const [subs, setSubs] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminCategory | null>(null);
+  const [form, setForm] = useState({
+    name: '',
+    subs: '',
+    productCount: '0',
+    image: '/images/prod-basin.png',
+    active: true,
+  });
 
-  const addCategory = (e: React.FormEvent) => {
+  const openAddModal = () => {
+    setEditing(null);
+    setForm({
+      name: '',
+      subs: '',
+      productCount: '0',
+      image: '/images/prod-basin.png',
+      active: true,
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (cat: AdminCategory) => {
+    setEditing(cat);
+    setForm({
+      name: cat.name,
+      subs: cat.subcategories.join(', '),
+      productCount: String(cat.productCount),
+      image: cat.image,
+      active: cat.active,
+    });
+    setModalOpen(true);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    setCategories((prev) => [
-      ...prev,
-      {
-        id: `CAT-0${prev.length + 1}`,
-        name: name.trim(),
-        subcategories: subs.split(',').map((s) => s.trim()).filter(Boolean),
-        productCount: 0,
-        active: true,
-      },
-    ]);
-    onNotify(`Added category "${name.trim()}"`);
-    setName('');
-    setSubs('');
+    if (!form.name.trim()) return;
+    const subList = form.subs
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (editing) {
+      setCategories((prev) =>
+        prev.map((c) =>
+          c.id === editing.id
+            ? {
+                ...c,
+                name: form.name.trim(),
+                subcategories: subList,
+                productCount: Number(form.productCount) || 0,
+                image: form.image || c.image,
+                active: form.active,
+              }
+            : c
+        )
+      );
+      onNotify(`Updated category "${form.name.trim()}"`);
+    } else {
+      setCategories((prev) => [
+        ...prev,
+        {
+          id: `CAT-0${prev.length + 1}`,
+          name: form.name.trim(),
+          subcategories: subList,
+          productCount: Number(form.productCount) || 0,
+          image: form.image || '/images/prod-basin.png',
+          active: form.active,
+        },
+      ]);
+      onNotify(`Added category "${form.name.trim()}"`);
+    }
+    setModalOpen(false);
   };
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-extrabold text-slate-900">Product Categories</h1>
-        <p className="text-xs text-slate-500">Organize product categories and subcategories for the storefront catalog.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Product Categories</h1>
+          <p className="text-xs text-slate-500">Organize product categories, images and subcategories for the storefront catalog.</p>
+        </div>
+        <button
+          type="button"
+          onClick={openAddModal}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1a2f52]"
+        >
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Add Category
+        </button>
       </div>
-
-      <form onSubmit={addCategory} className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Category Name (e.g. Bathtubs)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <input value={subs} onChange={(e) => setSubs(e.target.value)} placeholder="Subcategories (comma separated)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">+ Add Category</button>
-      </form>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {categories.map((cat) => (
-          <div key={cat.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900">{cat.name}</h3>
-                <p className="text-xs text-slate-500">{cat.productCount} Products</p>
+          <div key={cat.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  className="h-14 w-14 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-contain p-1.5"
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-extrabold text-slate-900">{cat.name}</h3>
+                  <p className="text-xs text-slate-500">{cat.productCount} Products</p>
+                  <span
+                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      cat.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {cat.active ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setCategories((prev) => prev.filter((c) => c.id !== cat.id));
-                  onNotify(`Deleted category "${cat.name}"`);
-                }}
-                className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(cat)}
+                  title={`Edit ${cat.name}`}
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+                    onNotify(`Deleted category "${cat.name}"`);
+                  }}
+                  title={`Delete ${cat.name}`}
+                  className="rounded-lg border border-slate-200 p-1.5 text-rose-500 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
               {cat.subcategories.map((sub) => (
                 <span key={sub} className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700">{sub}</span>
               ))}
@@ -923,6 +1005,92 @@ export const CategoriesModule: React.FC<{
           </div>
         ))}
       </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleSave} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">
+                {editing ? 'Edit Category' : 'Add New Category'}
+              </h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Category Name</label>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="e.g. Bathtubs & Jacuzzis"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Subcategories (comma separated)</label>
+                <input
+                  value={form.subs}
+                  onChange={(e) => setForm({ ...form, subs: e.target.value })}
+                  placeholder="e.g. Freestanding Tubs, Corner Tubs"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Product Count</label>
+                <input
+                  type="number"
+                  value={form.productCount}
+                  onChange={(e) => setForm({ ...form, productCount: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Category Image</label>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={form.image}
+                    alt="Category Preview"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-contain p-1"
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setForm({ ...form, image: URL.createObjectURL(file) });
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 pt-1 font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={form.active}
+                  onChange={(e) => setForm({ ...form, active: e.target.checked })}
+                />{' '}
+                Active Category
+              </label>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+                Save Category
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

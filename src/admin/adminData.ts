@@ -106,6 +106,7 @@ export interface AdminCategory {
   name: string;
   subcategories: string[];
   productCount: number;
+  image: string;
   active: boolean;
 }
 
@@ -618,6 +619,7 @@ export const INITIAL_ADMIN_CATEGORIES: AdminCategory[] = [
     name: 'Sanitaryware',
     subcategories: ['Rimless Toilets', 'One-Piece WCs', 'Concealed Cisterns'],
     productCount: 48,
+    image: '/images/prod-commode.png',
     active: true,
   },
   {
@@ -625,6 +627,7 @@ export const INITIAL_ADMIN_CATEGORIES: AdminCategory[] = [
     name: 'Washbasins & Vanities',
     subcategories: ['Table Top Basins', 'Floating Vanities', 'Stone Basins'],
     productCount: 64,
+    image: '/images/prod-basin.png',
     active: true,
   },
   {
@@ -632,6 +635,7 @@ export const INITIAL_ADMIN_CATEGORIES: AdminCategory[] = [
     name: 'Showers & Panels',
     subcategories: ['Overhead Showers', 'Thermostatic Mixers', 'Shower Enclosures'],
     productCount: 52,
+    image: '/images/prod-shower.png',
     active: true,
   },
   {
@@ -639,6 +643,7 @@ export const INITIAL_ADMIN_CATEGORIES: AdminCategory[] = [
     name: 'Faucets & Mixers',
     subcategories: ['Single Lever Mixers', 'Wall Mixers', 'Health Faucets'],
     productCount: 58,
+    image: '/images/prod-faucet.png',
     active: true,
   },
   {
@@ -646,6 +651,7 @@ export const INITIAL_ADMIN_CATEGORIES: AdminCategory[] = [
     name: 'Mirrors & Lighting',
     subcategories: ['Anti-Fog Mirrors', 'LED Profiles', 'Cabinet Mirrors'],
     productCount: 34,
+    image: '/images/prod-mirror.png',
     active: true,
   },
 ];
