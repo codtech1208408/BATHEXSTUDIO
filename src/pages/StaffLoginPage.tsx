@@ -142,26 +142,26 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
           src="/images/gallery-hero.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[13%] object-cover object-[48%_center] brightness-105 contrast-105 sm:w-[27%]"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[22%] object-cover object-[42%_60%] brightness-105 contrast-105 sm:w-[34%]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[13%] right-[13%] bg-navy sm:left-[27%] sm:right-[27%]"
+          className="pointer-events-none absolute inset-y-0 left-[22%] right-[22%] bg-navy sm:left-[34%] sm:right-[34%]"
         />
         <img
           src="/images/pkg-classic.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[13%] object-cover object-left brightness-105 contrast-105 sm:w-[27%]"
+          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[22%] object-cover object-[12%_center] brightness-105 contrast-105 sm:w-[34%]"
         />
 
-        <div className="relative z-10 w-full max-w-[295px] sm:max-w-[345px]">
-          {/* Centered Official BX Mark (transparent background) + Brand Title */}
+        <div className="relative z-10 w-full max-w-[275px] sm:max-w-[330px]">
+          {/* Centered Official BX Mark + Brand Title */}
           <div className="mb-2 flex flex-col items-center text-center sm:mb-3">
             <img
               src="/images/bx-emblem.png"
               alt="BX Bathex Studio"
-              className="mb-1 h-14 w-auto object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.22)] sm:h-16"
+              className="mb-1 h-12 w-auto object-contain drop-shadow-[0_0_2px_rgba(230,198,119,0.9)] sm:h-14"
             />
             <div className="text-base font-extrabold tracking-wide text-white sm:text-xl">
               BATHEX <span className="font-semibold text-gold-light">STUDIO</span>
@@ -196,7 +196,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
                   value={staffId}
                   onChange={(e) => setStaffId(e.target.value)}
                   placeholder="Staff ID or Email"
-                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-xs text-navy placeholder:text-gray-400 focus:border-gold focus:outline-none sm:py-2.5 sm:text-sm"
+                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-xs text-navy shadow-[0_0_0_100px_#ffffff_inset] placeholder:text-gray-400 focus:border-gold focus:outline-none sm:py-2.5 sm:text-sm"
                 />
               </div>
 
@@ -208,7 +208,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-xs text-navy placeholder:text-gray-400 focus:border-gold focus:outline-none sm:py-2.5 sm:text-sm"
+                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-xs text-navy shadow-[0_0_0_100px_#ffffff_inset] placeholder:text-gray-400 focus:border-gold focus:outline-none sm:py-2.5 sm:text-sm"
                 />
                 <button
                   type="button"
