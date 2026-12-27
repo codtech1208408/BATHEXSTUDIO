@@ -588,7 +588,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                   Search, track progress, and update any assigned site
                 </p>
               </div>
-              <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-gold-light">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-navy px-3 py-1 text-xs font-bold text-gold-light">
                 {filteredProjects.length} Projects
               </span>
             </div>
