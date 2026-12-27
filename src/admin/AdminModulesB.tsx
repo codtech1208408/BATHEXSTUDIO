@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Download,
+  Edit3,
   Eye,
   Plus,
   Search,
+  Trash2,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -528,9 +530,49 @@ export const QuotationsModule: React.FC<{
   onNotify: (msg: string) => void;
 }> = ({ quotations, setQuotations, onNotify }) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({ customer: '', projectTitle: '', material: '100000', labour: '35000', discount: '5000', tax: '18' });
+  const [editing, setEditing] = useState<AdminQuotation | null>(null);
+  const [form, setForm] = useState({
+    customer: '',
+    projectTitle: '',
+    material: '100000',
+    labour: '35000',
+    discount: '5000',
+    tax: '18',
+    status: 'Sent' as AdminQuotation['status'],
+    date: '27 Dec 2026',
+  });
 
-  const createQuotation = (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setEditing(null);
+    setForm({
+      customer: '',
+      projectTitle: '',
+      material: '100000',
+      labour: '35000',
+      discount: '5000',
+      tax: '18',
+      status: 'Sent',
+      date: '27 Dec 2026',
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (q: AdminQuotation) => {
+    setEditing(q);
+    setForm({
+      customer: q.customer,
+      projectTitle: q.projectTitle,
+      material: String(q.materialCharge),
+      labour: String(q.labourCharge),
+      discount: String(q.discount),
+      tax: String(q.taxPercent),
+      status: q.status,
+      date: q.date,
+    });
+    setModalOpen(true);
+  };
+
+  const saveQuotation = (e: React.FormEvent) => {
     e.preventDefault();
     const mat = Number(form.material) || 0;
     const lab = Number(form.labour) || 0;
@@ -539,20 +581,42 @@ export const QuotationsModule: React.FC<{
     const sub = Math.max(0, mat + lab - disc);
     const total = Math.round(sub * (1 + tax / 100));
 
-    const newQ: AdminQuotation = {
-      id: `QT-2026-0${95 + quotations.length}`,
-      customer: form.customer,
-      projectTitle: form.projectTitle,
-      materialCharge: mat,
-      labourCharge: lab,
-      discount: disc,
-      taxPercent: tax,
-      total,
-      status: 'Sent',
-      date: '27 Dec 2026',
-    };
-    setQuotations((prev) => [newQ, ...prev]);
-    onNotify(`Created quotation ${newQ.id} (₹${total.toLocaleString('en-IN')})`);
+    if (editing) {
+      setQuotations((prev) =>
+        prev.map((q) =>
+          q.id === editing.id
+            ? {
+                ...q,
+                customer: form.customer,
+                projectTitle: form.projectTitle,
+                materialCharge: mat,
+                labourCharge: lab,
+                discount: disc,
+                taxPercent: tax,
+                total,
+                status: form.status,
+                date: form.date || q.date,
+              }
+            : q
+        )
+      );
+      onNotify(`Updated quotation ${editing.id} (₹${total.toLocaleString('en-IN')})`);
+    } else {
+      const newQ: AdminQuotation = {
+        id: `QT-2026-0${95 + quotations.length}`,
+        customer: form.customer,
+        projectTitle: form.projectTitle,
+        materialCharge: mat,
+        labourCharge: lab,
+        discount: disc,
+        taxPercent: tax,
+        total,
+        status: form.status,
+        date: form.date || '27 Dec 2026',
+      };
+      setQuotations((prev) => [newQ, ...prev]);
+      onNotify(`Created quotation ${newQ.id} (₹${total.toLocaleString('en-IN')})`);
+    }
     setModalOpen(false);
   };
 
@@ -563,7 +627,7 @@ export const QuotationsModule: React.FC<{
           <h1 className="text-xl font-extrabold text-slate-900">Quotations &amp; Invoices</h1>
           <p className="text-xs text-slate-500">Create itemized material &amp; labour quotations, convert to GST invoices &amp; download PDFs.</p>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+        <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
           <Plus className="h-4 w-4 text-[#E5B85B]" /> Create Quotation
         </button>
       </div>
@@ -571,13 +635,34 @@ export const QuotationsModule: React.FC<{
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {quotations.map((q) => (
           <div key={q.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="font-bold text-navy">{q.id}</span>
                 <h3 className="text-sm font-extrabold text-slate-900">{q.projectTitle}</h3>
                 <p className="text-xs text-slate-500">{q.customer} • {q.date}</p>
               </div>
-              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">{q.status}</span>
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">{q.status}</span>
+                <button
+                  type="button"
+                  onClick={() => openEditModal(q)}
+                  title={`Edit ${q.id}`}
+                  className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-100"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuotations((prev) => prev.filter((x) => x.id !== q.id));
+                    onNotify(`Deleted quotation ${q.id}`);
+                  }}
+                  title={`Delete ${q.id}`}
+                  className="rounded-lg border border-slate-200 p-1 text-rose-500 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
             <div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-xs">
               <div className="flex justify-between"><span className="text-slate-500">Materials:</span><span className="font-semibold">₹{q.materialCharge.toLocaleString('en-IN')}</span></div>
@@ -608,9 +693,9 @@ export const QuotationsModule: React.FC<{
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <form onSubmit={createQuotation} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+          <form onSubmit={saveQuotation} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">New Quotation</h3>
+              <h3 className="text-base font-extrabold text-slate-900">{editing ? `Edit ${editing.id}` : 'New Quotation'}</h3>
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
@@ -620,10 +705,20 @@ export const QuotationsModule: React.FC<{
               <div><label className="mb-1 block font-bold">Labour (₹)</label><input type="number" value={form.labour} onChange={(e) => setForm({ ...form, labour: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
               <div><label className="mb-1 block font-bold">Discount (₹)</label><input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
               <div><label className="mb-1 block font-bold">GST (%)</label><input type="number" value={form.tax} onChange={(e) => setForm({ ...form, tax: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div><label className="mb-1 block font-bold">Date</label><input value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} placeholder="e.g. 27 Dec 2026" className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+              <div>
+                <label className="mb-1 block font-bold">Status</label>
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as AdminQuotation['status'] })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                  <option value="Draft">Draft</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Invoiced">Invoiced</option>
+                </select>
+              </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
-              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Create &amp; Send</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">{editing ? 'Save Changes' : 'Create & Send'}</button>
             </div>
           </form>
         </div>
