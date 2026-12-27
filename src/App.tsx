@@ -10,6 +10,7 @@ import { ServiceModal } from './components/ServiceModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { BookingPage } from './pages/BookingPage';
 import { CartPage } from './pages/CartPage';
@@ -34,6 +35,29 @@ const MainShell: React.FC = () => {
     selectedServiceModal,
     selectedGalleryModal,
   } = useApp();
+
+  const [adminLoggedIn, setAdminLoggedIn] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.sessionStorage.getItem('bathex_admin_auth') !== 'false';
+    }
+    return true;
+  });
+
+  const handleAdminLogin = () => {
+    setAdminLoggedIn(true);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('bathex_admin_auth', 'true');
+      window.history.pushState({}, '', '/admin');
+    }
+  };
+
+  const handleAdminLogout = () => {
+    setAdminLoggedIn(false);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('bathex_admin_auth', 'false');
+      window.history.pushState({}, '', '/admin');
+    }
+  };
 
   const [staffLoggedIn, setStaffLoggedIn] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -107,7 +131,11 @@ const MainShell: React.FC = () => {
   if (currentPage === 'admin') {
     return (
       <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F4F6FA]">
-        <AdminPanelPage />
+        {adminLoggedIn ? (
+          <AdminPanelPage onLogout={handleAdminLogout} />
+        ) : (
+          <AdminLoginPage onLoginSuccess={handleAdminLogin} />
+        )}
         {toastMessage && (
           <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-gold bg-navy px-5 py-2.5 text-xs font-bold text-gold-light shadow-xl">
             {toastMessage}

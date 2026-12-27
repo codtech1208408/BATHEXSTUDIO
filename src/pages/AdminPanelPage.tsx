@@ -107,7 +107,7 @@ import {
 } from '../admin/adminData';
 import { useApp } from '../context/AppContext';
 
-export const AdminPanelPage: React.FC = () => {
+export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }) => {
   const { navigate, showToast } = useApp();
 
   const [activeModule, setActiveModule] = useState<AdminModuleId>('dashboard');
@@ -387,7 +387,8 @@ export const AdminPanelPage: React.FC = () => {
             type="button"
             onClick={() => {
               showToast('Signed out of Admin Panel');
-              navigate('home');
+              if (onLogout) onLogout();
+              else navigate('home');
             }}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20"
           >
@@ -561,7 +562,8 @@ export const AdminPanelPage: React.FC = () => {
                     onClick={() => {
                       setProfileOpen(false);
                       showToast('Signed out of Admin Panel');
-                      navigate('home');
+                      if (onLogout) onLogout();
+                      else navigate('home');
                     }}
                     className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-bold text-rose-600 hover:bg-rose-50"
                   >
