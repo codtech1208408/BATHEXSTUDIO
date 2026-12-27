@@ -1385,6 +1385,15 @@ export const ServicesModule: React.FC<{
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Turnkey Renovation');
   const [price, setPrice] = useState('15000');
+  const [editing, setEditing] = useState<AdminService | null>(null);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    category: '',
+    startingPrice: '',
+    duration: '',
+    description: '',
+    active: true,
+  });
 
   const addService = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1403,6 +1412,40 @@ export const ServicesModule: React.FC<{
     ]);
     onNotify(`Added service "${name.trim()}"`);
     setName('');
+  };
+
+  const openEdit = (srv: AdminService) => {
+    setEditing(srv);
+    setEditForm({
+      name: srv.name,
+      category: srv.category,
+      startingPrice: String(srv.startingPrice),
+      duration: srv.duration,
+      description: srv.description,
+      active: srv.active,
+    });
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setServices((prev) =>
+      prev.map((s) =>
+        s.id === editing.id
+          ? {
+              ...s,
+              name: editForm.name.trim() || s.name,
+              category: editForm.category.trim() || s.category,
+              startingPrice: Number(editForm.startingPrice) || s.startingPrice,
+              duration: editForm.duration.trim() || s.duration,
+              description: editForm.description.trim() || s.description,
+              active: editForm.active,
+            }
+          : s
+      )
+    );
+    onNotify(`Updated service "${editForm.name.trim()}"`);
+    setEditing(null);
   };
 
   return (
@@ -1444,11 +1487,20 @@ export const ServicesModule: React.FC<{
                 </button>
                 <button
                   type="button"
+                  onClick={() => openEdit(srv)}
+                  title={`Edit ${srv.name}`}
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setServices((prev) => prev.filter((s) => s.id !== srv.id));
                     onNotify(`Removed service "${srv.name}"`);
                   }}
-                  className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
+                  title={`Delete ${srv.name}`}
+                  className="rounded-lg border border-slate-200 p-1.5 text-rose-500 hover:bg-rose-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1457,6 +1509,88 @@ export const ServicesModule: React.FC<{
           </div>
         ))}
       </div>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleSaveEdit} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">Edit Service</h3>
+              <button type="button" onClick={() => setEditing(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Service Name</label>
+                <input
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Category</label>
+                  <input
+                    required
+                    value={editForm.category}
+                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Starting Price (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editForm.startingPrice}
+                    onChange={(e) => setEditForm({ ...editForm, startingPrice: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Duration</label>
+                <input
+                  value={editForm.duration}
+                  onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Description</label>
+                <textarea
+                  rows={3}
+                  value={editForm.description}
+                  onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+              <label className="flex items-center gap-2 font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={editForm.active}
+                  onChange={(e) => setEditForm({ ...editForm, active: e.target.checked })}
+                />{' '}
+                Active Service
+              </label>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+                Save Service
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
