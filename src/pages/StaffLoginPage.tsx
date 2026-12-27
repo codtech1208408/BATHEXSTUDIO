@@ -139,10 +139,10 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
       <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-navy px-5 py-2 sm:py-4">
         {/* Crisp Architectural 3-Column Backdrop: Left Mirror/Sink | Solid Navy Center Wall | Right Glass Shower */}
         <img
-          src="/images/gallery-hero.png"
+          src="/images/prod-mirror.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[22%] object-cover object-[42%_60%] brightness-105 contrast-105 sm:w-[34%]"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[22%] object-cover object-[46%_60%] brightness-105 contrast-105 sm:w-[34%]"
         />
         <div
           aria-hidden="true"
