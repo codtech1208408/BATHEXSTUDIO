@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Download,
+  Edit3,
   Globe,
   Lock,
   MapPin,
@@ -9,6 +10,7 @@ import {
   Shield,
   Star,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   AdminGalleryItem,
@@ -27,68 +29,155 @@ export const OffersModule: React.FC<{
   setOffers: React.Dispatch<React.SetStateAction<AdminOffer[]>>;
   onNotify: (msg: string) => void;
 }> = ({ offers, setOffers, onNotify }) => {
-  const [code, setCode] = useState('');
-  const [title, setTitle] = useState('');
-  const [discountLabel, setDiscountLabel] = useState('15% OFF');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminOffer | null>(null);
+  const [form, setForm] = useState({
+    code: '',
+    title: '',
+    discountLabel: '15% OFF',
+    minOrder: '25000',
+    validTill: '31 Mar 2027',
+    active: true,
+  });
 
-  const addOffer = (e: React.FormEvent) => {
+  const openAdd = () => {
+    setEditing(null);
+    setForm({ code: '', title: '', discountLabel: '15% OFF', minOrder: '25000', validTill: '31 Mar 2027', active: true });
+    setModalOpen(true);
+  };
+
+  const openEdit = (ofr: AdminOffer) => {
+    setEditing(ofr);
+    setForm({
+      code: ofr.code,
+      title: ofr.title,
+      discountLabel: ofr.discountLabel,
+      minOrder: String(ofr.minOrder),
+      validTill: ofr.validTill,
+      active: ofr.active,
+    });
+    setModalOpen(true);
+  };
+
+  const saveOffer = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!code.trim()) return;
-    setOffers((prev) => [
-      {
-        id: `OFR-0${prev.length + 1}`,
-        code: code.trim().toUpperCase(),
-        title: title.trim() || 'Special Studio Discount',
-        discountLabel,
-        minOrder: 25000,
-        validTill: '31 Mar 2027',
-        usageCount: 0,
-        active: true,
-      },
-      ...prev,
-    ]);
-    onNotify(`Created coupon ${code.trim().toUpperCase()}`);
-    setCode('');
-    setTitle('');
+    if (!form.code.trim()) return;
+    if (editing) {
+      setOffers((prev) =>
+        prev.map((o) =>
+          o.id === editing.id
+            ? {
+                ...o,
+                code: form.code.trim().toUpperCase(),
+                title: form.title.trim() || o.title,
+                discountLabel: form.discountLabel.trim() || o.discountLabel,
+                minOrder: Number(form.minOrder) || 0,
+                validTill: form.validTill.trim() || o.validTill,
+                active: form.active,
+              }
+            : o
+        )
+      );
+      onNotify(`Updated coupon ${form.code.trim().toUpperCase()}`);
+    } else {
+      setOffers((prev) => [
+        {
+          id: `OFR-0${prev.length + 1}`,
+          code: form.code.trim().toUpperCase(),
+          title: form.title.trim() || 'Special Studio Discount',
+          discountLabel: form.discountLabel,
+          minOrder: Number(form.minOrder) || 25000,
+          validTill: form.validTill || '31 Mar 2027',
+          usageCount: 0,
+          active: form.active,
+        },
+        ...prev,
+      ]);
+      onNotify(`Created coupon ${form.code.trim().toUpperCase()}`);
+    }
+    setModalOpen(false);
   };
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-extrabold text-slate-900">Offers &amp; Coupons</h1>
-        <p className="text-xs text-slate-500">Create promotional coupon codes, minimum order rules &amp; validity windows.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Offers &amp; Coupons</h1>
+          <p className="text-xs text-slate-500">Create promotional coupon codes, minimum order rules &amp; validity windows.</p>
+        </div>
+        <button type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Create Coupon
+        </button>
       </div>
-
-      <form onSubmit={addOffer} className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4">
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Coupon Code (e.g. WINTER15)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase" />
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Campaign Title" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <input value={discountLabel} onChange={(e) => setDiscountLabel(e.target.value)} placeholder="Discount (e.g. 15% OFF)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">+ Create Coupon</button>
-      </form>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {offers.map((ofr) => (
           <div key={ofr.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
               <span className="rounded-lg border border-dashed border-amber-400 bg-amber-50 px-3 py-1 font-mono text-xs font-extrabold text-navy">{ofr.code}</span>
-              <button
-                type="button"
-                onClick={() => setOffers((prev) => prev.map((x) => (x.id === ofr.id ? { ...x, active: !x.active } : x)))}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ofr.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
-              >
-                {ofr.active ? 'Active' : 'Paused'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setOffers((prev) => prev.map((x) => (x.id === ofr.id ? { ...x, active: !x.active } : x)))}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ofr.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+                >
+                  {ofr.active ? 'Active' : 'Paused'}
+                </button>
+                <button type="button" onClick={() => openEdit(ofr)} title={`Edit ${ofr.code}`} className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-100">
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
             <h3 className="mt-3 text-sm font-extrabold text-slate-900">{ofr.title}</h3>
             <p className="mt-0.5 text-xs font-bold text-rose-600">{ofr.discountLabel}</p>
             <p className="mt-2 text-[11px] text-slate-500">Min Order: ₹{ofr.minOrder.toLocaleString('en-IN')} • Valid till {ofr.validTill}</p>
             <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-500">
               <span>Used {ofr.usageCount} times</span>
-              <button type="button" onClick={() => setOffers((prev) => prev.filter((x) => x.id !== ofr.id))} className="text-rose-500 hover:underline">Delete</button>
+              <button type="button" onClick={() => { setOffers((prev) => prev.filter((x) => x.id !== ofr.id)); onNotify(`Deleted coupon ${ofr.code}`); }} className="text-rose-500 hover:underline">Delete</button>
             </div>
           </div>
         ))}
       </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={saveOffer} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">{editing ? `Edit ${editing.code}` : 'Create Coupon'}</h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold">Coupon Code</label>
+                <input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="WINTER15" className="w-full rounded-xl border border-slate-200 px-3 py-2 uppercase" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold">Discount Label</label>
+                <input required value={form.discountLabel} onChange={(e) => setForm({ ...form, discountLabel: e.target.value })} placeholder="15% OFF" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div className="col-span-2">
+                <label className="mb-1 block font-bold">Campaign Title</label>
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="New Year Renovation Offer" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold">Min Order (₹)</label>
+                <input type="number" value={form.minOrder} onChange={(e) => setForm({ ...form, minOrder: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold">Valid Till</label>
+                <input value={form.validTill} onChange={(e) => setForm({ ...form, validTill: e.target.value })} placeholder="31 Mar 2027" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <label className="col-span-2 flex items-center gap-2 font-semibold text-slate-700">
+                <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Active Coupon
+              </label>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save Coupon</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
@@ -101,48 +190,92 @@ export const GalleryModule: React.FC<{
   setGallery: React.Dispatch<React.SetStateAction<AdminGalleryItem[]>>;
   onNotify: (msg: string) => void;
 }> = ({ gallery, setGallery, onNotify }) => {
-  const [title, setTitle] = useState('');
-  const [location, setLocation] = useState('');
-  const [category, setCategory] = useState<AdminGalleryItem['category']>('Luxury');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminGalleryItem | null>(null);
+  const [form, setForm] = useState({
+    title: '',
+    location: '',
+    category: 'Luxury' as AdminGalleryItem['category'],
+    beforeImage: '/images/gallery-3-before.png',
+    image: '/images/pkg-suite.png',
+    featured: true,
+  });
 
-  const addItem = (e: React.FormEvent) => {
+  const openAdd = () => {
+    setEditing(null);
+    setForm({
+      title: '',
+      location: '',
+      category: 'Luxury',
+      beforeImage: '/images/gallery-3-before.png',
+      image: '/images/pkg-suite.png',
+      featured: true,
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (item: AdminGalleryItem) => {
+    setEditing(item);
+    setForm({
+      title: item.title,
+      location: item.location,
+      category: item.category,
+      beforeImage: item.beforeImage,
+      image: item.image,
+      featured: item.featured,
+    });
+    setModalOpen(true);
+  };
+
+  const saveItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
-    setGallery((prev) => [
-      {
-        id: `GAL-0${prev.length + 1}`,
-        title: title.trim(),
-        location: location.trim() || 'Hyderabad',
-        category,
-        image: '/images/pkg-suite.png',
-        beforeImage: '/images/gallery-3-before.png',
-        featured: true,
-      },
-      ...prev,
-    ]);
-    onNotify(`Added "${title.trim()}" to Gallery`);
-    setTitle('');
-    setLocation('');
+    if (!form.title.trim()) return;
+    if (editing) {
+      setGallery((prev) =>
+        prev.map((g) =>
+          g.id === editing.id
+            ? {
+                ...g,
+                title: form.title.trim(),
+                location: form.location.trim() || g.location,
+                category: form.category,
+                beforeImage: form.beforeImage || g.beforeImage,
+                image: form.image || g.image,
+                featured: form.featured,
+              }
+            : g
+        )
+      );
+      onNotify(`Updated "${form.title.trim()}"`);
+    } else {
+      setGallery((prev) => [
+        {
+          id: `GAL-0${prev.length + 1}`,
+          title: form.title.trim(),
+          location: form.location.trim() || 'Hyderabad',
+          category: form.category,
+          image: form.image || '/images/pkg-suite.png',
+          beforeImage: form.beforeImage || '/images/gallery-3-before.png',
+          featured: form.featured,
+        },
+        ...prev,
+      ]);
+      onNotify(`Added "${form.title.trim()}" to Gallery`);
+    }
+    setModalOpen(false);
   };
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-extrabold text-slate-900">Gallery &amp; Portfolio</h1>
-        <p className="text-xs text-slate-500">Manage before/after transformations and featured portfolio showcases.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Gallery &amp; Portfolio</h1>
+          <p className="text-xs text-slate-500">Manage before/after transformations and featured portfolio showcases.</p>
+        </div>
+        <button type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Add Portfolio Item
+        </button>
       </div>
-
-      <form onSubmit={addItem} className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Showcase Title" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City / Locality" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-        <select value={category} onChange={(e) => setCategory(e.target.value as AdminGalleryItem['category'])} className="rounded-xl border border-slate-200 px-3 py-2 text-xs">
-          <option value="Luxury">Luxury</option>
-          <option value="Renovation">Renovation</option>
-          <option value="Remodelling">Remodelling</option>
-          <option value="New Construction">New Construction</option>
-        </select>
-        <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">+ Add Portfolio Item</button>
-      </form>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {gallery.map((item) => (
@@ -152,20 +285,75 @@ export const GalleryModule: React.FC<{
               <div className="relative"><img src={item.image} alt="After" className="h-full w-full object-cover" /><span className="absolute bottom-1.5 right-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">After</span></div>
             </div>
             <div className="p-3.5">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-bold uppercase text-amber-600">{item.category}</span>
                   <h3 className="text-sm font-extrabold text-slate-900">{item.title}</h3>
                   <p className="text-xs text-slate-500">{item.location}</p>
                 </div>
-                <button type="button" onClick={() => setGallery((prev) => prev.filter((g) => g.id !== item.id))} className="rounded-lg p-1 text-rose-500 hover:bg-rose-50">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => openEdit(item)} title={`Edit ${item.title}`} className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-100">
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button type="button" onClick={() => { setGallery((prev) => prev.filter((g) => g.id !== item.id)); onNotify(`Deleted "${item.title}"`); }} title={`Delete ${item.title}`} className="rounded-lg border border-slate-200 p-1 text-rose-500 hover:bg-rose-50">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         ))}
       </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={saveItem} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">{editing ? 'Edit Portfolio Item' : 'Add Portfolio Item'}</h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold">Showcase Title</label>
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Luxury Matte Marble Makeover" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block font-bold">City / Locality</label>
+                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Hyderabad" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold">Category</label>
+                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as AdminGalleryItem['category'] })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                    <option value="Luxury">Luxury</option>
+                    <option value="Renovation">Renovation</option>
+                    <option value="Remodelling">Remodelling</option>
+                    <option value="New Construction">New Construction</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block font-bold">Before Image</label>
+                <div className="flex items-center gap-3">
+                  <img src={form.beforeImage} alt="Before Preview" className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" />
+                  <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, beforeImage: URL.createObjectURL(f) }); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block font-bold">After Image</label>
+                <div className="flex items-center gap-3">
+                  <img src={form.image} alt="After Preview" className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" />
+                  <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, image: URL.createObjectURL(f) }); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save Item</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

@@ -226,40 +226,81 @@ export const StaffModule: React.FC<{
   onNotify: (msg: string) => void;
 }> = ({ staffList, setStaffList, openAddOnMount, onClearOpenAdd, onNotify }) => {
   const [modalOpen, setModalOpen] = useState(Boolean(openAddOnMount));
+  const [editing, setEditing] = useState<AdminStaffMember | null>(null);
   const [form, setForm] = useState({
     name: '',
     role: 'Field Technician',
     department: 'Field Operations' as AdminStaffMember['department'],
     phone: '',
     email: '',
+    active: true,
   });
 
   React.useEffect(() => {
     if (openAddOnMount) {
+      setEditing(null);
       setModalOpen(true);
       onClearOpenAdd?.();
     }
   }, [openAddOnMount, onClearOpenAdd]);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const openAdd = () => {
+    setEditing(null);
+    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '', active: true });
+    setModalOpen(true);
+  };
+
+  const openEdit = (st: AdminStaffMember) => {
+    setEditing(st);
+    setForm({
+      name: st.name,
+      role: st.role,
+      department: st.department,
+      phone: st.phone,
+      email: st.email,
+      active: st.active,
+    });
+    setModalOpen(true);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const newStaff: AdminStaffMember = {
-      id: `STF-${1055 + staffList.length}`,
-      name: form.name,
-      role: form.role,
-      department: form.department,
-      phone: form.phone || '+91 98450 00000',
-      email: form.email || 'staff@bathexstudio.in',
-      assignedProjects: 0,
-      completedTasks: 0,
-      rating: 5.0,
-      active: true,
-      permissions: ['View Projects', 'Update Progress'],
-    };
-    setStaffList((prev) => [newStaff, ...prev]);
-    onNotify(`Added staff member ${newStaff.name} (${newStaff.id})`);
+    if (editing) {
+      setStaffList((prev) =>
+        prev.map((s) =>
+          s.id === editing.id
+            ? {
+                ...s,
+                name: form.name,
+                role: form.role,
+                department: form.department,
+                phone: form.phone || s.phone,
+                email: form.email || s.email,
+                active: form.active,
+              }
+            : s
+        )
+      );
+      onNotify(`Updated staff member ${form.name}`);
+    } else {
+      const newStaff: AdminStaffMember = {
+        id: `STF-${1055 + staffList.length}`,
+        name: form.name,
+        role: form.role,
+        department: form.department,
+        phone: form.phone || '+91 98450 00000',
+        email: form.email || 'staff@bathexstudio.in',
+        assignedProjects: 0,
+        completedTasks: 0,
+        rating: 5.0,
+        active: form.active,
+        permissions: ['View Projects', 'Update Progress'],
+      };
+      setStaffList((prev) => [newStaff, ...prev]);
+      onNotify(`Added staff member ${newStaff.name} (${newStaff.id})`);
+    }
     setModalOpen(false);
-    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '' });
+    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '', active: true });
   };
 
   return (
@@ -269,7 +310,7 @@ export const StaffModule: React.FC<{
           <h1 className="text-xl font-extrabold text-slate-900">Staff Management</h1>
           <p className="text-xs text-slate-500">Manage staff profiles, departments, role-based permissions &amp; performance reports.</p>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
+        <button type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">
           <UserPlus className="h-4 w-4 text-[#E5B85B]" /> Add Staff
         </button>
       </div>
@@ -277,9 +318,9 @@ export const StaffModule: React.FC<{
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {staffList.map((st) => (
           <div key={st.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1E36] text-sm font-extrabold text-[#E5B85B]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F1E36] text-sm font-extrabold text-[#E5B85B]">
                   {st.name.split(' ').map((n) => n[0]).join('')}
                 </div>
                 <div>
@@ -288,13 +329,34 @@ export const StaffModule: React.FC<{
                   <p className="text-[11px] font-semibold text-blue-600">{st.department}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setStaffList((prev) => prev.map((s) => (s.id === st.id ? { ...s, active: !s.active } : s)))}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
-              >
-                {st.active ? 'Active' : 'Inactive'}
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setStaffList((prev) => prev.map((s) => (s.id === st.id ? { ...s, active: !s.active } : s)))}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+                >
+                  {st.active ? 'Active' : 'Inactive'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEdit(st)}
+                  title={`Edit ${st.name}`}
+                  className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-100"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStaffList((prev) => prev.filter((s) => s.id !== st.id));
+                    onNotify(`Removed staff member ${st.name}`);
+                  }}
+                  title={`Delete ${st.name}`}
+                  className="rounded-lg border border-slate-200 p-1 text-rose-500 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center text-xs">
               <div><p className="text-[10px] text-slate-400">Projects</p><p className="font-extrabold text-slate-900">{st.assignedProjects}</p></div>
@@ -312,9 +374,9 @@ export const StaffModule: React.FC<{
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleAdd} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+          <form onSubmit={handleSave} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">Add Staff Member</h3>
+              <h3 className="text-base font-extrabold text-slate-900">{editing ? `Edit ${editing.id}` : 'Add Staff Member'}</h3>
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
             </div>
             <div className="mt-4 space-y-3 text-xs">
@@ -328,10 +390,13 @@ export const StaffModule: React.FC<{
               </select>
               <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
               <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email Address" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <label className="flex items-center gap-2 font-semibold text-slate-700">
+                <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Active Account
+              </label>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
-              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Create Staff</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">{editing ? 'Save Changes' : 'Create Staff'}</button>
             </div>
           </form>
         </div>
@@ -531,6 +596,7 @@ export const QuotationsModule: React.FC<{
 }> = ({ quotations, setQuotations, onNotify }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminQuotation | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<AdminQuotation | null>(null);
   const [form, setForm] = useState({
     customer: '',
     projectTitle: '',
@@ -671,7 +737,7 @@ export const QuotationsModule: React.FC<{
               <div className="flex justify-between border-t border-slate-200 pt-1.5 font-extrabold text-navy"><span>Total (incl. {q.taxPercent}% GST):</span><span>₹{q.total.toLocaleString('en-IN')}</span></div>
             </div>
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => onNotify(`Downloaded PDF for ${q.id}`)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              <button type="button" onClick={() => setPreviewDoc(q)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
                 <Download className="h-3.5 w-3.5" /> PDF
               </button>
               {q.status !== 'Invoiced' && (
@@ -721,6 +787,52 @@ export const QuotationsModule: React.FC<{
               <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">{editing ? 'Save Changes' : 'Create & Send'}</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {previewDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+                  BATHEX STUDIO • {previewDoc.status === 'Invoiced' ? 'TAX INVOICE' : 'QUOTATION'}
+                </p>
+                <h3 className="mt-0.5 text-lg font-extrabold text-navy">{previewDoc.id}</h3>
+                <p className="text-xs text-slate-500">Date: {previewDoc.date}</p>
+              </div>
+              <button type="button" onClick={() => setPreviewDoc(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-400">Billed To</p>
+                <p className="font-extrabold text-slate-900">{previewDoc.customer}</p>
+                <p className="text-slate-600">{previewDoc.projectTitle}</p>
+              </div>
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-3">
+                <div className="flex justify-between py-2.5"><span className="text-slate-600">Sanitaryware, Tiles &amp; Materials</span><span className="font-bold">₹{previewDoc.materialCharge.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between py-2.5"><span className="text-slate-600">Civil, Plumbing &amp; Installation Labour</span><span className="font-bold">₹{previewDoc.labourCharge.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between py-2.5 text-emerald-700"><span>Studio Discount</span><span className="font-bold">-₹{previewDoc.discount.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between py-2.5"><span className="text-slate-600">GST ({previewDoc.taxPercent}%)</span><span className="font-bold">₹{(previewDoc.total - Math.max(0, previewDoc.materialCharge + previewDoc.labourCharge - previewDoc.discount)).toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between py-3 text-sm font-extrabold text-navy"><span>Grand Total</span><span>₹{previewDoc.total.toLocaleString('en-IN')}</span></div>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setPreviewDoc(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">Close</button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNotify(`Printing / Saving PDF for ${previewDoc.id}`);
+                  window.print();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-[#E5B85B]"
+              >
+                <Download className="h-3.5 w-3.5" /> Print / Save PDF
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
