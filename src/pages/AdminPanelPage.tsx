@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
+  LogOut,
   MapPin,
   Menu,
   MessageSquare,
@@ -362,8 +363,9 @@ export const AdminPanelPage: React.FC = () => {
       </nav>
 
       {/* Bottom Need Help Card */}
+      {/* Bottom Need Help + Sign Out */}
       {(!sidebarCollapsed || isMobile) && (
-        <div className="p-3">
+        <div className="space-y-2 p-3">
           <button
             type="button"
             onClick={() => selectModule('support')}
@@ -379,6 +381,18 @@ export const AdminPanelPage: React.FC = () => {
               </div>
             </div>
             <ChevronRight className="h-4 w-4 text-slate-400" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              showToast('Signed out of Admin Panel');
+              navigate('home');
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
           </button>
         </div>
       )}
@@ -540,6 +554,19 @@ export const AdminPanelPage: React.FC = () => {
                     className="block w-full rounded-xl px-3 py-2 text-left font-semibold text-navy hover:bg-slate-100"
                   >
                     View Public Website →
+                  </button>
+                  <div className="my-1 border-t border-slate-100" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      showToast('Signed out of Admin Panel');
+                      navigate('home');
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-bold text-rose-600 hover:bg-rose-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign Out</span>
                   </button>
                 </div>
               )}
