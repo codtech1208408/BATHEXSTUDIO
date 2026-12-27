@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Bell,
   Calendar,
-  CalendarX,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -725,7 +724,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
 
               <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5 shadow-sm">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 shadow-sm">
-                  <CalendarX className="h-5 w-5" />
+                  <Calendar className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="text-xl font-bold text-navy">1</div>
