@@ -131,6 +131,7 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
   >('dashboard');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Detail form state
   const selectedProject =
@@ -228,8 +229,8 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => navigate('home')}
-                aria-label="Main menu"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open staff menu"
                 className="rounded-lg p-1.5 text-white hover:bg-white/10"
               >
                 <Menu className="h-5 w-5" />
@@ -262,6 +263,87 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Slide-out Staff Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="relative z-10 flex h-full w-72 flex-col justify-between bg-navy p-5 text-white shadow-2xl">
+            <div>
+              <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
+                <BrandLogo dark compact />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close menu"
+                  className="rounded-lg p-1.5 text-white/80 hover:bg-white/10"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSelectedProjectId(null);
+                    setActiveTab('dashboard');
+                  }}
+                  className="gold-gradient block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-bold text-navy"
+                >
+                  Staff Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSelectedProjectId(null);
+                    setActiveTab('projects');
+                  }}
+                  className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-white/10"
+                >
+                  My Assigned Projects
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSelectedProjectId(null);
+                    setActiveTab('profile');
+                  }}
+                  className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-white/10"
+                >
+                  My Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate('home');
+                  }}
+                  className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-white/10"
+                >
+                  Public Website (Home)
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                onLogout();
+              }}
+              className="flex items-center justify-center gap-2 rounded-xl border border-rose-400/50 bg-rose-500/10 py-2.5 text-sm font-bold text-rose-300"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6">

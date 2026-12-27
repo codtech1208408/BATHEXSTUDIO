@@ -13,6 +13,7 @@ import {
   Search,
   User,
   Users,
+  X,
   Youtube,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
@@ -32,6 +33,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [openFooterSection, setOpenFooterSection] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,42 +44,96 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
   return (
     <div className="flex min-h-screen flex-col bg-navy text-navy">
       {/* Top White Bar matching reference */}
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white px-3 py-2 shadow-sm sm:px-6">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white px-2 py-1.5 shadow-sm sm:px-6 sm:py-2">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
-              onClick={() => navigate('home')}
-              aria-label="Back to main website"
-              className="rounded-lg p-1.5 text-navy hover:bg-gray-100"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              className="shrink-0 rounded-lg p-1 text-navy hover:bg-gray-100"
             >
               <Menu className="h-5 w-5" />
             </button>
             <button
               type="button"
               onClick={() => navigate('home')}
-              className="text-left focus:outline-none"
+              className="min-w-0 origin-left scale-90 text-left focus:outline-none sm:scale-100"
             >
               <BrandLogo compact />
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => navigate('products')}
               aria-label="Search"
-              className="rounded-full p-1.5 text-navy hover:bg-gray-100"
+              className="rounded-full p-1 text-navy hover:bg-gray-100"
             >
-              <Search className="h-5 w-5" />
+              <Search className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
-            <span className="flex items-center gap-1.5 rounded-lg border border-navy/30 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy">
-              <User className="h-3.5 w-3.5" />
+            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-navy/30 bg-white px-2 py-1 text-[10px] font-semibold text-navy sm:px-2.5 sm:py-1.5 sm:text-xs">
+              <User className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               <span>Staff Login</span>
             </span>
           </div>
         </div>
       </header>
+
+      {/* Slide-out Menu Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="relative z-10 flex h-full w-72 flex-col justify-between bg-navy p-5 text-white shadow-2xl">
+            <div>
+              <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
+                <BrandLogo dark compact />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close menu"
+                  className="rounded-lg p-1.5 text-white/80 hover:bg-white/10"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="space-y-1.5">
+                <div className="gold-gradient rounded-lg px-3.5 py-2.5 text-sm font-bold text-navy">
+                  Staff Login Portal
+                </div>
+                {[
+                  { label: 'Home', route: 'home' as const },
+                  { label: 'Products', route: 'products' as const },
+                  { label: 'Packages', route: 'services' as const },
+                  { label: 'How It Works', route: 'how-it-works' as const },
+                  { label: 'Gallery', route: 'gallery' as const },
+                  { label: 'About Us', route: 'about' as const },
+                  { label: 'Contact Us', route: 'contact' as const },
+                ].map((item) => (
+                  <button
+                    key={item.route}
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      navigate(item.route);
+                    }}
+                    className="block w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/90 transition hover:bg-white/10"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="border-t border-white/10 pt-3 text-xs text-white/65">
+              Bathex Studio • Staff Portal
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Luxury Bathroom Backdrop + Centered Staff Login Card */}
       <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-10">
