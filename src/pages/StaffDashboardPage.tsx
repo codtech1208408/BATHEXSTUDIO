@@ -672,9 +672,9 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
               <img
                 src="/images/pkg-premium.png"
                 alt=""
-                className="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-50"
+                className="absolute inset-0 h-full w-full object-cover object-right opacity-75"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-navy from-30% via-navy/80 via-55% to-navy/10" />
               <div className="relative z-10 pr-2">
                 <h1 className="text-lg font-bold leading-snug sm:text-2xl">
                   Hello, Rajesh 👋
