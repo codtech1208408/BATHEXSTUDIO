@@ -405,7 +405,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
         <button
           type="button"
           onClick={() => setMobileCreateOpen(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1E36] px-3.5 py-2 text-xs font-bold text-white shadow-sm lg:hidden"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1E36] px-3.5 py-2 text-xs font-bold text-white shadow-sm 2xl:hidden"
         >
           <Plus className="h-4 w-4 text-[#E5B85B]" /> Create Project
         </button>
@@ -477,10 +477,10 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
         </div>
       </div>
 
-      {/* Main Split: Left Create & Assign Form (Desktop) + Right Projects & Tracking */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left Form Card (Desktop) */}
-        <div className="hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm lg:col-span-4 lg:block">
+      {/* Main Split: Left Create & Assign Form (2XL Desktop) + Right Projects & Tracking */}
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-12">
+        {/* Left Form Card (2XL Desktop) */}
+        <div className="hidden min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm 2xl:col-span-4 2xl:block">
           <div className="mb-3.5 flex items-center gap-2 border-b border-slate-100 pb-3">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#B38632] text-white">
               <Plus className="h-4 w-4" />
@@ -491,7 +491,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
         </div>
 
         {/* Right Projects & Tracking Card */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm lg:col-span-8">
+        <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm 2xl:col-span-8">
           {/* Card Header */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold text-slate-900 sm:text-base">
@@ -569,7 +569,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
 
           {/* Desktop Table View */}
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[740px] text-left text-xs">
+            <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400">
                   <th className="py-2.5 pr-2">#</th>
