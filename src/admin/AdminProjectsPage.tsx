@@ -406,74 +406,74 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
         <button
           type="button"
           onClick={() => setMobileCreateOpen(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1E36] px-3.5 py-2 text-xs font-bold text-white shadow-sm 2xl:hidden"
+          className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1E36] px-3.5 py-2 text-xs font-bold text-white shadow-sm md:inline-flex 2xl:hidden"
         >
           <Plus className="h-4 w-4 text-[#E5B85B]" /> Create Project
         </button>
       </div>
 
-      {/* 6 KPI Stat Cards (2x3 on mobile, 6-col on xl desktop) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Briefcase className="h-5 w-5" />
+      {/* 6 KPI Stat Cards (3x2 on mobile matching image copy 15.png, 6-col on xl desktop) */}
+      <div className="grid grid-cols-3 gap-2 xl:grid-cols-6 xl:gap-2.5">
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-10 sm:w-10">
+            <Briefcase className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">Total Projects</p>
-            <p className="text-lg font-extrabold text-slate-900">
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Total</p>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">
               {counts.All}{' '}
-              <span className="text-[11px] font-bold text-emerald-600">↑ +12%</span>
+              <span className="hidden text-[11px] font-bold text-emerald-600 sm:inline">↑ +12%</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-            <UserCheck className="h-5 w-5" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10">
+            <UserCheck className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">Assigned</p>
-            <p className="text-lg font-extrabold text-slate-900">{counts.Assigned}</p>
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Assigned</p>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts.Assigned}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-            <Clock className="h-5 w-5" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 sm:h-10 sm:w-10">
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">In Progress</p>
-            <p className="text-lg font-extrabold text-slate-900">{counts['In Progress']}</p>
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">In Progress</p>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts['In Progress']}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="h-5 w-5" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10">
+            <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">Completed</p>
-            <p className="text-lg font-extrabold text-slate-900">{counts.Completed}</p>
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Completed</p>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts.Completed}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
-            <Pause className="h-5 w-5" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 sm:h-10 sm:w-10">
+            <Pause className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">On Hold</p>
-            <p className="text-lg font-extrabold text-slate-900">{counts['On Hold']}</p>
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">On Hold</p>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts['On Hold']}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#B38632]">
-            <Layers className="h-5 w-5" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#B38632] sm:h-10 sm:w-10">
+            <Layers className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-500">Project Value</p>
-            <p className="truncate text-lg font-extrabold text-slate-900">₹{totalValueLakhs}L</p>
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Project Value</p>
+            <p className="truncate text-sm font-extrabold text-slate-900 sm:text-lg">₹{totalValueLakhs}L</p>
           </div>
         </div>
       </div>
@@ -492,9 +492,9 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
         </div>
 
         {/* Right Projects & Tracking Card */}
-        <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm 2xl:col-span-8">
-          {/* Card Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:p-4 md:shadow-sm 2xl:col-span-8">
+          {/* Card Header (Desktop) */}
+          <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
             <h2 className="text-sm font-extrabold text-slate-900 sm:text-base">
               Projects &amp; Tracking ({filtered.length})
             </h2>

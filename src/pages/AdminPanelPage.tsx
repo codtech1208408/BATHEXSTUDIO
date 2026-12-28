@@ -442,19 +442,23 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* Top Bar (Dark Navy with Bathex Studio logo on mobile matching image copy 15.png; White Search bar on desktop) */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#0C182D] bg-[#0C182D] px-3.5 py-2.5 text-white lg:border-slate-200/80 lg:bg-white lg:px-6 lg:py-3 lg:text-slate-900">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden"
+              className="rounded-xl p-1.5 text-white hover:bg-white/10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
 
-            <form onSubmit={handleGlobalSearchSubmit} className="relative w-full max-w-md">
+            <div className="origin-left scale-[0.76] sm:scale-[0.85] lg:hidden">
+              <BrandLogo dark compact />
+            </div>
+
+            <form onSubmit={handleGlobalSearchSubmit} className="relative hidden w-full max-w-md lg:block">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -472,11 +476,11 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
-                className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100"
+                className="relative rounded-xl p-2 text-white hover:bg-white/10 lg:text-slate-600 lg:hover:bg-slate-100"
                 aria-label="Notifications"
               >
                 <Bell className="h-5 w-5" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[#0C182D] lg:ring-white" />
               </button>
               {notifOpen && (
                 <div className="absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
@@ -725,7 +729,7 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
               <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-[#B38632] text-white shadow-lg">
                 <Plus className="h-5 w-5" />
               </span>
-              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-[#B38632]">
+              <span className="whitespace-nowrap rounded-md bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#B38632]">
                 Create Project
               </span>
             </button>
