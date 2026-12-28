@@ -398,7 +398,10 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
           </div>
           <div>
             <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Project Management</h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 sm:hidden">
+              Assign projects, track progress &amp; manage updates
+            </p>
+            <p className="hidden text-xs text-slate-500 sm:block">
               Assign projects, track progress, view updates and proofs — all in one place.
             </p>
           </div>
@@ -413,67 +416,67 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
       </div>
 
       {/* 6 KPI Stat Cards (3x2 on mobile matching image copy 15.png, 6-col on xl desktop) */}
-      <div className="grid grid-cols-3 gap-2 xl:grid-cols-6 xl:gap-2.5">
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-10 sm:w-10">
-            <Briefcase className="h-4 w-4 sm:h-5 sm:w-5" />
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 xl:grid-cols-6 xl:gap-2.5">
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 sm:h-10 sm:w-10 sm:rounded-xl">
+            <Briefcase className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Total</p>
-            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">Total</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">
               {counts.All}{' '}
               <span className="hidden text-[11px] font-bold text-emerald-600 sm:inline">↑ +12%</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10">
-            <UserCheck className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10 sm:rounded-xl">
+            <UserCheck className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Assigned</p>
-            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts.Assigned}</p>
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">Assigned</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">{counts.Assigned}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 sm:h-10 sm:w-10">
-            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600 sm:h-10 sm:w-10 sm:rounded-xl">
+            <Clock className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">In Progress</p>
-            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts['In Progress']}</p>
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">In Progress</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">{counts['In Progress']}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10">
-            <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 sm:h-10 sm:w-10 sm:rounded-xl">
+            <CheckCircle2 className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Completed</p>
-            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts.Completed}</p>
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">Completed</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">{counts.Completed}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 sm:h-10 sm:w-10">
-            <Pause className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-500 sm:h-10 sm:w-10 sm:rounded-xl">
+            <Pause className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">On Hold</p>
-            <p className="text-sm font-extrabold text-slate-900 sm:text-lg">{counts['On Hold']}</p>
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">On Hold</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">{counts['On Hold']}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#B38632] sm:h-10 sm:w-10">
-            <Layers className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#B38632] sm:h-10 sm:w-10 sm:rounded-xl">
+            <Layers className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">Project Value</p>
-            <p className="truncate text-sm font-extrabold text-slate-900 sm:text-lg">₹{totalValueLakhs}L</p>
+            <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">Project Value</p>
+            <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-lg">₹{totalValueLakhs}L</p>
           </div>
         </div>
       </div>
