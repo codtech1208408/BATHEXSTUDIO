@@ -10,6 +10,7 @@ import {
   Clock,
   FileCheck2,
   Image as ImageIcon,
+  Landmark,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import {
   Search,
   Upload,
   User,
+  Wallet,
   Wrench,
   X,
 } from 'lucide-react';
@@ -142,6 +144,56 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
   const [editStatus, setEditStatus] = useState<ProjectStatus>('Work in Progress');
   const [editRemarks, setEditRemarks] = useState('');
   const [editPhotos, setEditPhotos] = useState<string[]>([]);
+
+  // Staff Bank Accounts & Payment Details (Paid & Balance)
+  const [bankAccounts, setBankAccounts] = useState([
+    {
+      id: 'BNK-1',
+      holderName: 'Rajesh Kumar',
+      bankName: 'HDFC Bank',
+      accountNumber: 'XXXX XXXX 4821',
+      ifsc: 'HDFC0001245',
+      upiId: 'rajesh.k@okhdfcbank',
+      isPrimary: true,
+    },
+  ]);
+  const [bankModalOpen, setBankModalOpen] = useState(false);
+  const [bankForm, setBankForm] = useState({
+    holderName: 'Rajesh Kumar',
+    bankName: '',
+    accountNumber: '',
+    ifsc: '',
+    upiId: '',
+  });
+
+  const staffPayments = [
+    { id: 'PAY-1', project: 'PRJ-1024 – Apartment Renovation', total: 20000, paid: 20000, date: '27 Dec 2026' },
+    { id: 'PAY-2', project: 'PRJ-1021 – New Bathroom Setup', total: 15000, paid: 15000, date: '24 Dec 2026' },
+    { id: 'PAY-3', project: 'PRJ-1018 – Bathroom Upgrade', total: 10000, paid: 0, date: 'Pending' },
+  ];
+  const totalPayable = staffPayments.reduce((s, p) => s + p.total, 0);
+  const totalPaid = staffPayments.reduce((s, p) => s + p.paid, 0);
+  const totalBalance = totalPayable - totalPaid;
+
+  const handleAddBankAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bankForm.bankName.trim() || !bankForm.accountNumber.trim()) return;
+    setBankAccounts((prev) => [
+      {
+        id: `BNK-${prev.length + 1}`,
+        holderName: bankForm.holderName.trim() || 'Rajesh Kumar',
+        bankName: bankForm.bankName.trim(),
+        accountNumber: bankForm.accountNumber.trim(),
+        ifsc: bankForm.ifsc.trim().toUpperCase(),
+        upiId: bankForm.upiId.trim(),
+        isPrimary: prev.length === 0,
+      },
+      ...prev,
+    ]);
+    showToast(`Added ${bankForm.bankName.trim()} bank account`);
+    setBankForm({ holderName: 'Rajesh Kumar', bankName: '', accountNumber: '', ifsc: '', upiId: '' });
+    setBankModalOpen(false);
+  };
 
   const openProjectDetail = (proj: StaffProject) => {
     setSelectedProjectId(proj.id);
@@ -817,30 +869,121 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
             </div>
           </div>
         ) : activeTab === 'profile' ? (
-          /* ================= PROFILE TAB ================= */
-          <div className="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-card">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold bg-navy text-xl font-bold text-gold-light">
-                RK
+          /* ================= PROFILE, PAYMENTS & BANK TAB ================= */
+          <div className="mx-auto max-w-2xl space-y-4">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-card sm:p-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold bg-navy text-xl font-bold text-gold-light">
+                  RK
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-navy">Rajesh Kumar</h2>
+                  <p className="text-xs font-medium text-gray-500">
+                    Field Technician • Staff ID: BTX-STF-042
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-navy">Rajesh Kumar</h2>
-                <p className="text-xs font-medium text-gray-500">
-                  Field Technician • Staff ID: BTX-STF-042
-                </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4 text-xs sm:text-sm text-navy">
+                <div>
+                  <span className="text-gray-500">Region:</span>{' '}
+                  <strong>Hyderabad &amp; Bengaluru</strong>
+                </div>
+                <div>
+                  <span className="text-gray-500">Assigned Projects:</span>{' '}
+                  <strong>{projects.length} Active</strong>
+                </div>
               </div>
             </div>
-            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-navy">
-              <div>
-                <span className="text-gray-500">Region:</span>{' '}
-                <strong>Hyderabad &amp; Bengaluru</strong>
+
+            {/* Payment Details (Paid & Balance) */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-card">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Wallet className="h-5 w-5 text-gold-dark" />
+                  <h3 className="text-base font-bold text-navy">Payment Details</h3>
+                </div>
+                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-gold-dark">
+                  Balance: ₹{totalBalance.toLocaleString('en-IN')}
+                </span>
               </div>
-              <div>
-                <span className="text-gray-500">Assigned Projects:</span>{' '}
-                <strong>{projects.length} Active</strong>
+
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-slate-50 p-2.5">
+                  <p className="text-[10px] font-semibold text-gray-500">Total Amount</p>
+                  <p className="text-sm font-extrabold text-navy">₹{totalPayable.toLocaleString('en-IN')}</p>
+                </div>
+                <div className="rounded-xl bg-emerald-50 p-2.5">
+                  <p className="text-[10px] font-semibold text-emerald-700">Paid</p>
+                  <p className="text-sm font-extrabold text-emerald-700">₹{totalPaid.toLocaleString('en-IN')}</p>
+                </div>
+                <div className="rounded-xl bg-amber-50 p-2.5">
+                  <p className="text-[10px] font-semibold text-amber-700">Balance</p>
+                  <p className="text-sm font-extrabold text-amber-700">₹{totalBalance.toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+
+              <div className="mt-3 divide-y divide-gray-100 rounded-xl border border-gray-100">
+                {staffPayments.map((pay) => {
+                  const balance = pay.total - pay.paid;
+                  return (
+                    <div key={pay.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
+                      <div>
+                        <p className="font-bold text-navy">{pay.project}</p>
+                        <p className="text-[11px] text-gray-500">
+                          Total: ₹{pay.total.toLocaleString('en-IN')} • {pay.date}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-emerald-700">Paid: ₹{pay.paid.toLocaleString('en-IN')}</p>
+                        <p className={`text-[11px] font-bold ${balance > 0 ? 'text-amber-700' : 'text-gray-400'}`}>
+                          Balance: ₹{balance.toLocaleString('en-IN')}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-            <div className="mt-6 flex gap-3">
+
+            {/* Bank Accounts Section */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-card">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Landmark className="h-5 w-5 text-navy" />
+                  <h3 className="text-base font-bold text-navy">Bank Accounts</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBankModalOpen(true)}
+                  className="gold-gradient inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold text-navy shadow-xs"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Bank Account
+                </button>
+              </div>
+
+              <div className="mt-3 space-y-2.5">
+                {bankAccounts.map((acc) => (
+                  <div key={acc.id} className="rounded-xl border border-gray-200 bg-slate-50/60 p-3.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-extrabold text-navy">{acc.bankName}</p>
+                      {acc.isPrimary && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Primary
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 font-medium text-gray-700">
+                      {acc.holderName} • A/C: <span className="font-bold text-navy">{acc.accountNumber}</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-gray-500">
+                      IFSC: {acc.ifsc} {acc.upiId ? `• UPI: ${acc.upiId}` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
               <button
                 type="button"
                 onClick={onLogout}
@@ -928,6 +1071,46 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
                   <div className="text-[11px] font-medium text-gray-600">
                     On Hold
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Payment & Bank Account Summary Card */}
+            <div className="rounded-2xl border border-amber-200/80 bg-white p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Wallet className="h-4 w-4 text-gold-dark" />
+                  <h2 className="text-sm font-bold text-navy">Payment &amp; Bank Details</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBankModalOpen(true)}
+                    className="rounded-lg border border-gold/50 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-navy hover:bg-amber-100"
+                  >
+                    + Add Bank Account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('profile')}
+                    className="text-[11px] font-bold text-gold-dark hover:underline"
+                  >
+                    View Details →
+                  </button>
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-slate-50 p-2">
+                  <p className="text-[10px] font-semibold text-gray-500">Total Payable</p>
+                  <p className="text-sm font-extrabold text-navy">₹{totalPayable.toLocaleString('en-IN')}</p>
+                </div>
+                <div className="rounded-xl bg-emerald-50 p-2">
+                  <p className="text-[10px] font-semibold text-emerald-700">Paid</p>
+                  <p className="text-sm font-extrabold text-emerald-700">₹{totalPaid.toLocaleString('en-IN')}</p>
+                </div>
+                <div className="rounded-xl bg-amber-50 p-2">
+                  <p className="text-[10px] font-semibold text-amber-700">Balance</p>
+                  <p className="text-sm font-extrabold text-amber-700">₹{totalBalance.toLocaleString('en-IN')}</p>
                 </div>
               </div>
             </div>
@@ -1023,6 +1206,46 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
           </div>
         )}
       </main>
+
+      {/* Add Bank Account Modal */}
+      {bankModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-xs">
+          <form onSubmit={handleAddBankAccount} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h3 className="text-base font-bold text-navy">Add Bank Account</h3>
+              <button type="button" onClick={() => setBankModalOpen(false)} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold text-navy">Account Holder Name</label>
+                <input required value={bankForm.holderName} onChange={(e) => setBankForm({ ...bankForm, holderName: e.target.value })} className="w-full rounded-xl border border-gray-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-navy">Bank Name</label>
+                <input required value={bankForm.bankName} onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })} placeholder="e.g. SBI / ICICI / HDFC Bank" className="w-full rounded-xl border border-gray-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-navy">Account Number</label>
+                <input required value={bankForm.accountNumber} onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value })} placeholder="Enter account number" className="w-full rounded-xl border border-gray-200 px-3 py-2" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-navy">IFSC Code</label>
+                <input required value={bankForm.ifsc} onChange={(e) => setBankForm({ ...bankForm, ifsc: e.target.value })} placeholder="e.g. HDFC0001245" className="w-full rounded-xl border border-gray-200 px-3 py-2 uppercase" />
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-navy">UPI ID (Optional)</label>
+                <input value={bankForm.upiId} onChange={(e) => setBankForm({ ...bankForm, upiId: e.target.value })} placeholder="e.g. name@okaxis" className="w-full rounded-xl border border-gray-200 px-3 py-2" />
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setBankModalOpen(false)} className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-600">Cancel</button>
+              <button type="submit" className="gold-gradient rounded-xl px-4 py-2 text-xs font-bold text-navy shadow-sm">Save Bank Account</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Fixed Bottom Navigation Bar (Mobile only; Desktop uses sidebar menu) */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-gold/25 bg-navy px-2 py-1.5 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.2)] md:hidden">
