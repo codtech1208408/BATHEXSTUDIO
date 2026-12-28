@@ -22,12 +22,14 @@ import {
   MessageSquare,
   Package,
   Percent,
+  Plus,
   Search,
   Settings,
   ShoppingBag,
   Sparkles,
   Star,
   Tag,
+  User,
   UserCheck,
   Users,
   Wrench,
@@ -35,12 +37,12 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { AdminDashboardView } from '../admin/AdminDashboardView';
+import { AdminProjectsPage } from '../admin/AdminProjectsPage';
 import {
   CategoriesModule,
   OrdersModule,
   PackagesModule,
   ProductsModule,
-  ProjectsModule,
   ServicesModule,
 } from '../admin/AdminModulesA';
 import {
@@ -577,7 +579,7 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
         </header>
 
         {/* Active Module Viewport */}
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6">
           {activeModule === 'dashboard' && (
             <AdminDashboardView
               orders={orders}
@@ -593,7 +595,7 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
             <OrdersModule orders={orders} setOrders={setOrders} staffList={staffList} onNotify={showToast} />
           )}
           {activeModule === 'projects' && (
-            <ProjectsModule
+            <AdminProjectsPage
               projects={projects}
               setProjects={setProjects}
               staffList={staffList}
@@ -689,6 +691,68 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
           )}
           {activeModule === 'settings' && <SettingsModule onNotify={showToast} />}
         </main>
+
+        {/* Mobile Bottom Navigation Bar (matching image copy 15.png) */}
+        <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white px-2 py-1.5 shadow-[0_-4px_20px_rgba(15,30,54,0.08)] lg:hidden">
+          <div className="mx-auto grid max-w-md grid-cols-5 items-end">
+            <button
+              type="button"
+              onClick={() => selectModule('dashboard')}
+              className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold ${
+                activeModule === 'dashboard' ? 'text-navy' : 'text-slate-400'
+              }`}
+            >
+              <LayoutDashboard className="h-5 w-5" />
+              <span>Dashboard</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectModule('staff')}
+              className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold ${
+                activeModule === 'staff' ? 'text-navy' : 'text-slate-400'
+              }`}
+            >
+              <Users className="h-5 w-5" />
+              <span>Staff</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickAction('add-project')}
+              className="flex flex-col items-center gap-0.5"
+            >
+              <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-[#B38632] text-white shadow-lg">
+                <Plus className="h-5 w-5" />
+              </span>
+              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-[#B38632]">
+                Create Project
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectModule('reports')}
+              className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold ${
+                activeModule === 'reports' ? 'text-navy' : 'text-slate-400'
+              }`}
+            >
+              <BarChart3 className="h-5 w-5" />
+              <span>Reports</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectModule('settings')}
+              className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold ${
+                activeModule === 'settings' ? 'text-navy' : 'text-slate-400'
+              }`}
+            >
+              <User className="h-5 w-5" />
+              <span>Profile</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   );
