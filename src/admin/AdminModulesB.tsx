@@ -508,10 +508,10 @@ export const StaffModule: React.FC<{
                     </div>
 
                     <div className="overflow-x-auto bg-white">
-                      <table className="w-full min-w-[440px] text-left text-[11px]">
+                      <table className="w-full min-w-[520px] text-left text-[11px]">
                         <thead>
-                          <tr className="border-b border-slate-100 text-[10px] font-bold text-slate-400">
-                            <th className="px-3.5 py-2">Project</th>
+                          <tr className="border-b border-slate-100 whitespace-nowrap text-[10px] font-bold text-slate-400">
+                            <th className="px-3 py-2">Project</th>
                             <th className="px-2 py-2">Amount (₹)</th>
                             <th className="px-2 py-2">Paid On</th>
                             <th className="px-2 py-2">Status</th>
@@ -520,8 +520,8 @@ export const StaffModule: React.FC<{
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {myPayments.map((pay) => (
-                            <tr key={pay.id}>
-                              <td className="px-3.5 py-2 font-semibold text-slate-800">{pay.project}</td>
+                            <tr key={pay.id} className="whitespace-nowrap">
+                              <td className="px-3 py-2 font-semibold text-slate-800">{pay.project}</td>
                               <td className="px-2 py-2 font-bold text-slate-900">{pay.amount.toLocaleString('en-IN')}</td>
                               <td className="px-2 py-2 text-slate-500">{pay.paidOn}</td>
                               <td className="px-2 py-2">
