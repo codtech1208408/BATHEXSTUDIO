@@ -417,9 +417,9 @@ export const StaffModule: React.FC<{
                       {st.name.split(' ').map((n) => n[0]).join('')}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-extrabold text-slate-900">{st.name}</h3>
-                      <p className="truncate text-[11px] text-slate-500 sm:text-xs">{st.role} • {st.id}</p>
-                      <p className="truncate text-[11px] font-semibold text-blue-600">{st.department}</p>
+                      <h3 className="text-sm font-extrabold text-slate-900">{st.name}</h3>
+                      <p className="text-[11px] leading-snug text-slate-500 sm:text-xs">{st.role} • {st.id}</p>
+                      <p className="text-[11px] font-semibold text-blue-600">{st.department}</p>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
