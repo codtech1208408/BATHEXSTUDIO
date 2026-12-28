@@ -255,7 +255,7 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-[#0C182D] text-slate-300">
       {/* Brand Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-3.5">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-2 py-3.5">
         <div className="min-w-0 flex-1">
           <div className="origin-left scale-[0.9] sm:scale-[0.94]">
             <BrandLogo dark compact />
@@ -443,18 +443,18 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar (Dark Navy with Bathex Studio logo on mobile matching image copy 15.png; White Search bar on desktop) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#0C182D] bg-[#0C182D] px-3.5 py-2.5 text-white lg:border-slate-200/80 lg:bg-white lg:px-6 lg:py-3 lg:text-slate-900">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#0C182D] bg-[#0C182D] px-2.5 py-2.5 text-white lg:border-slate-200/80 lg:bg-white lg:px-6 lg:py-3 lg:text-slate-900">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="rounded-xl p-1.5 text-white hover:bg-white/10 lg:hidden"
+              className="rounded-xl p-1 text-white hover:bg-white/10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
 
-            <div className="origin-left scale-[0.76] sm:scale-[0.85] lg:hidden">
+            <div className="-ml-1 origin-left scale-[0.76] sm:scale-[0.85] lg:hidden">
               <BrandLogo dark compact />
             </div>
 
