@@ -459,29 +459,29 @@ export const StaffModule: React.FC<{
                   <div><p className="text-[10px] text-slate-400">Rating</p><p className="font-extrabold text-amber-600">★ {st.rating}</p></div>
                 </div>
 
-                {/* Action Pills (on expanded or all cards) */}
+                {/* Action Pills (on expanded card) */}
                 {isExpanded && (
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] font-bold">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold sm:grid sm:grid-cols-3 sm:gap-2 sm:text-[11px]">
                     <button
                       type="button"
                       onClick={() => onNotify(`${st.name}: ${st.assignedProjects} assigned projects`)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 py-2 text-slate-700 hover:bg-slate-100"
+                      className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/60 px-2 py-2 text-slate-700 hover:bg-slate-100"
                     >
-                      <Eye className="h-3.5 w-3.5" /> <span className="truncate">View Projects</span>
+                      <Eye className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" /> <span>View Projects</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onNotify(`Progress update requested from ${st.name}`)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 py-2 text-slate-700 hover:bg-slate-100"
+                      className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/60 px-2 py-2 text-slate-700 hover:bg-slate-100"
                     >
-                      <RotateCw className="h-3.5 w-3.5" /> <span className="truncate">Update Progress</span>
+                      <RotateCw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" /> <span>Update Progress</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onNotify(`Opening site photos uploaded by ${st.name}`)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 py-2 text-slate-700 hover:bg-slate-100"
+                      className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/60 px-2 py-2 text-slate-700 hover:bg-slate-100"
                     >
-                      <ImageIcon className="h-3.5 w-3.5" /> <span className="truncate">Upload Photos</span>
+                      <ImageIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" /> <span>Upload Photos</span>
                     </button>
                   </div>
                 )}
