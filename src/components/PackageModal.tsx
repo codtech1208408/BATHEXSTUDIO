@@ -117,9 +117,6 @@ export const PackageModal: React.FC<{ onCalculateCost?: (pkgId: string) => void 
                   / Sq. Ft. + GST · Starting Price
                 </span>
               </div>
-              <p className="mt-0.5 text-xs font-medium text-gray-600">
-                Starting Price for 4&apos; x 7&apos;
-              </p>
               <p className="mt-3 text-sm leading-relaxed text-gray-600 sm:text-base">
                 {pkg.tagline}
               </p>

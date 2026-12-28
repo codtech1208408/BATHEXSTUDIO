@@ -407,7 +407,7 @@ export const INITIAL_ADMIN_ORDERS: AdminOrder[] = [
     phone: '+91 99887 66554',
     email: 'karthik.m@example.com',
     type: 'Package',
-    itemSummary: 'Bathex Classic Renovation',
+    itemSummary: 'Bathex Essential Renovation',
     amount: 149000,
     paymentStatus: 'Pending',
     status: 'Pending',
@@ -473,7 +473,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     beforeImage: '/images/gallery-3-before.png',
     afterImage: '/images/pkg-classic.png',
     progressImages: ['/images/pkg-classic.png'],
-    packageUsed: 'Bathex Classic',
+    packageUsed: 'Bathex Essential',
   },
   {
     id: 'PRJ-1042',
@@ -511,7 +511,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     beforeImage: '/images/gallery-3-before.png',
     afterImage: '/images/gallery-5-after.png',
     progressImages: [],
-    packageUsed: 'Bathex Classic',
+    packageUsed: 'Bathex Essential',
   },
 ];
 

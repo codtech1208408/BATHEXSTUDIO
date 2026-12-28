@@ -12,7 +12,7 @@ export const HOW_IT_WORKS_STEPS = [
     step: '1',
     title: '1. Choose Your Package',
     description:
-      'Select Bathex Classic, Premium or Suite based on your style and budget.',
+      'Select Bathex Essential, Premium or Suite based on your style and budget.',
     icon: Box,
   },
   {

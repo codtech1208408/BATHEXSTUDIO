@@ -56,7 +56,7 @@ export const HERO_SLIDES = [
 export const RENOVATION_PACKAGES: RenovationPackage[] = [
   {
     id: 'classic',
-    name: 'Bathex Classic',
+    name: 'Bathex Essential',
     pricePerSqFt: 800,
     tagline:
       'A smart and affordable bathroom solution with modern designs and quality fittings.',
@@ -581,7 +581,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     beforeImage: '/images/gallery-3-before.png',
     beforeAfterImage: '/images/before-after-bath.png',
     areaSqFt: '54 sq. ft.',
-    packageUsed: 'Bathex Classic',
+    packageUsed: 'Bathex Essential',
     duration: '14 Days',
     description:
       'Complete wet-to-dry zoning remodel with backlit LED mirror, floating oak vanity, and anti-skid travertine tiles.',
@@ -595,7 +595,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     image: '/images/gallery-4-after.png',
     images: ['/images/gallery-4-after.png', '/images/prod-basin.png'],
     areaSqFt: '64 sq. ft.',
-    packageUsed: 'Bathex Classic',
+    packageUsed: 'Bathex Essential',
     duration: '16 Days',
     description:
       'Newly constructed villa bathroom built from bare shell with concealed plumbing, glass shower cubicle, and dual-tone vanity.',
@@ -659,7 +659,7 @@ export const TESTIMONIALS: Testimonial[] = [
     rating: 4.8,
     text: 'Transparent pricing with no hidden surprises. The cost calculator estimate matched our final site quote very closely.',
     avatar: 'VR',
-    projectType: 'Bathex Classic – 48 sq. ft.',
+    projectType: 'Bathex Essential – 48 sq. ft.',
   },
   {
     id: 't4',
@@ -678,7 +678,7 @@ export const FAQS: FAQItem[] = [
     category: 'Pricing & Packages',
     question: 'How is the bathroom renovation pricing calculated per sq. ft.?',
     answer:
-      'Our packages (Bathex Classic at ₹800/sq. ft., Bathex Premium at ₹1,100/sq. ft., and Bathex Suite at ₹1,600/sq. ft.) are calculated based on your bathroom floor area (Length × Width in feet) plus applicable GST. Final pricing is confirmed after a free on-site inspection.',
+      'Our packages (Bathex Essential at ₹800/sq. ft., Bathex Premium at ₹1,100/sq. ft., and Bathex Suite at ₹1,600/sq. ft.) are calculated based on your bathroom floor area (Length × Width in feet) plus applicable GST. Final pricing is confirmed after a free on-site inspection.',
   },
   {
     id: 'faq-2',
@@ -692,7 +692,7 @@ export const FAQS: FAQItem[] = [
     category: 'Timelines',
     question: 'How long does a complete bathroom renovation take?',
     answer:
-      'Bathex Classic typically takes 12–15 working days, Bathex Premium takes 15–20 working days, and Bathex Suite takes 21–28 working days, depending on site readiness and custom material lead times.',
+      'Bathex Essential typically takes 12–15 working days, Bathex Premium takes 15–20 working days, and Bathex Suite takes 21–28 working days, depending on site readiness and custom material lead times.',
   },
   {
     id: 'faq-4',
