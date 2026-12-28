@@ -580,11 +580,11 @@ export const StaffModule: React.FC<{
                   <button
                     type="button"
                     onClick={() => setExpandedStaffId(st.id)}
-                    className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[11px] transition hover:bg-slate-100 sm:px-3.5 sm:text-xs"
+                    className="mt-3 flex w-full items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2.5 text-[10.5px] transition hover:bg-slate-100 sm:px-3.5 sm:text-xs"
                   >
-                    <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap font-semibold text-slate-700 sm:gap-2">
-                      <Wallet className="h-4 w-4 shrink-0 text-indigo-600" />
-                      <span className="truncate">
+                    <span className="flex flex-wrap items-center gap-1 font-semibold text-slate-700 sm:gap-2">
+                      <Wallet className="h-3.5 w-3.5 shrink-0 text-indigo-600 sm:h-4 sm:w-4" />
+                      <span>
                         Payments:{' '}
                         <strong className="text-emerald-700">₹{totalPaid.toLocaleString('en-IN')} Paid</strong>
                         {' '}|{' '}
