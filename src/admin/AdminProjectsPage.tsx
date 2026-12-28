@@ -226,6 +226,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
   const getStatusLabel = (status: ProjectStatus) => {
     if (status === 'Work in Progress') return 'In Progress';
     if (status === 'New Project' || status === 'Planning') return 'Assigned';
+    if (status === 'Material Procurement') return 'Procurement';
     return status;
   };
 
@@ -569,7 +570,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
 
           {/* Desktop Table View */}
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[880px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400">
                   <th className="py-2.5 pr-2">#</th>
@@ -641,31 +642,31 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
                           {getStatusLabel(proj.status)}
                         </span>
                       </td>
-                      <td className="py-3 pr-3">
-                        <p className="mb-1 text-[10px] text-slate-500">
-                          {proj.progress === 100 ? `Completed on ${proj.completionDate}` : `Updated ${proj.startDate}`}
+                      <td className="px-2 py-3 align-middle">
+                        <p className="mb-1 whitespace-nowrap text-[10px] text-slate-500">
+                          {proj.progress === 100 ? `Completed ${proj.completionDate}` : `Updated ${proj.startDate}`}
                         </p>
-                        <div className="flex items-center gap-1">
-                          {thumbs.slice(0, 3).map((src, i) => (
+                        <div className="flex items-center gap-1 whitespace-nowrap">
+                          {thumbs.slice(0, 2).map((src, i) => (
                             <img
                               key={`${proj.id}-img-${i}`}
                               src={src}
                               alt="Proof"
                               onClick={() => setViewingProject(proj)}
-                              className="h-7 w-8 cursor-pointer rounded border border-slate-200 object-cover"
+                              className="h-7 w-7 shrink-0 cursor-pointer rounded border border-slate-200 object-cover"
                             />
                           ))}
                           <button
                             type="button"
                             onClick={() => setViewingProject(proj)}
-                            className="flex h-7 w-7 items-center justify-center rounded bg-slate-700 text-[10px] font-bold text-white"
+                            className="flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded bg-slate-700 px-1.5 text-[10px] font-bold text-white"
                           >
                             +{thumbs.length}
                           </button>
                         </div>
                       </td>
-                      <td className="py-3 text-right">
-                        <div className="inline-flex items-center gap-1">
+                      <td className="whitespace-nowrap py-3 pl-2 text-right align-middle">
+                        <div className="inline-flex shrink-0 items-center gap-1">
                           <button
                             type="button"
                             onClick={() => setViewingProject(proj)}
