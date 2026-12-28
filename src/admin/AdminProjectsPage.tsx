@@ -10,7 +10,7 @@ import {
   Eye,
   FileText,
   Image as ImageIcon,
-  Layers,
+  IndianRupee,
   MapPin,
   Pause,
   Phone,
@@ -472,7 +472,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
 
         <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:gap-3 sm:p-3">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#B38632] sm:h-10 sm:w-10 sm:rounded-xl">
-            <Layers className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <IndianRupee className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
             <p className="text-[9.5px] font-semibold leading-tight tracking-tight text-slate-500 sm:text-[11px]">Project Value</p>
