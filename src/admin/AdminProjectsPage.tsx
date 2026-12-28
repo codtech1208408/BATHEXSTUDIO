@@ -570,7 +570,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
 
           {/* Desktop Table View */}
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[880px] text-left text-xs">
+            <table className="w-full min-w-[940px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400">
                   <th className="py-2.5 pr-2">#</th>
@@ -606,11 +606,11 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="whitespace-nowrap py-3 pr-3">
                         <p className="font-bold text-slate-800">{proj.customer}</p>
                         <p className="text-[11px] text-slate-500">{proj.phone}</p>
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="whitespace-nowrap py-3 pr-3">
                         <div className="flex items-center gap-1.5">
                           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0F1E36] text-[10px] font-bold text-[#E5B85B]">
                             {proj.assignedStaff[0]?.charAt(0) || 'S'}
