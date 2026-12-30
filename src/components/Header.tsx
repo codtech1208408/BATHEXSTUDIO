@@ -20,6 +20,7 @@ export const Header: React.FC = () => {
     currentPage,
     navigate,
     cartCount,
+    isLoggedIn,
     setSelectedCategory,
     searchQuery,
     setSearchQuery,
@@ -155,11 +156,12 @@ export const Header: React.FC = () => {
             <button
               onClick={() => handleNav('account')}
               aria-label="Customer Account"
-              className={`rounded-full p-2 transition hover:bg-white/10 ${
+              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold transition hover:bg-white/10 ${
                 currentPage === 'account' ? 'text-gold' : 'text-white/90 hover:text-gold'
               }`}
             >
-              <User className="h-5 w-5" />
+              <User className="h-4 w-4" />
+              <span>{isLoggedIn ? 'Account' : 'Login'}</span>
             </button>
 
             <button

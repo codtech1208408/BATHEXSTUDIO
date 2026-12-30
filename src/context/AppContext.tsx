@@ -106,6 +106,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const path = window.location.pathname.toLowerCase();
       if (path.startsWith('/admin')) return 'admin';
       if (path.startsWith('/staff')) return 'staff';
+      if (path.startsWith('/customer')) return 'account';
     }
     return 'home';
   };
@@ -120,7 +121,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedServiceModal, setSelectedServiceModal] = useState<ServiceItem | null>(null);
   const [selectedGalleryModal, setSelectedGalleryModal] = useState<GalleryProject | null>(null);
   const [preselectedBookingPackage, setPreselectedBookingPackage] = useState<string>('premium');
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
+  const [isLoggedIn, setIsLoggedInState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.sessionStorage.getItem('bathex_customer_auth') === 'true';
+    }
+    return false;
+  });
+  const setIsLoggedIn = (v: boolean) => {
+    setIsLoggedInState(v);
+    if (typeof window !== 'undefined') {
+      if (v) window.sessionStorage.setItem('bathex_customer_auth', 'true');
+      else window.sessionStorage.removeItem('bathex_customer_auth');
+    }
+  };
   const [user, setUser] = useState<UserProfile>({
     name: 'Ramesh Kumar',
     email: 'ramesh.k@example.com',
@@ -149,6 +162,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentPage('admin');
       } else if (path.startsWith('/staff')) {
         setCurrentPage('staff');
+      } else if (path.startsWith('/customer')) {
+        setCurrentPage('account');
       } else {
         setCurrentPage('home');
       }
@@ -160,7 +175,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const navigate = (page: PageRoute) => {
     setCurrentPage(page);
     if (typeof window !== 'undefined') {
-      const targetPath = page === 'admin' ? '/admin' : page === 'staff' ? '/staff' : '/';
+      const targetPath =
+        page === 'admin'
+          ? '/admin'
+          : page === 'staff'
+          ? '/staff'
+          : page === 'account'
+          ? '/customer'
+          : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
