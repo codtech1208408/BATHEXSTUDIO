@@ -36,6 +36,7 @@ interface AdminProjectsPageProps {
   staffList: AdminStaffMember[];
   openAddOnMount?: boolean;
   onClearOpenAdd?: () => void;
+  onRecordAdvancePayment?: (proj: AdminProject, advanceAmount: number) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -45,6 +46,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
   staffList,
   openAddOnMount,
   onClearOpenAdd,
+  onRecordAdvancePayment,
   onNotify,
 }) => {
   const [search, setSearch] = useState('');
@@ -132,13 +134,16 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
 
   const handleCreateProject = (e: React.FormEvent) => {
     e.preventDefault();
+    const budgetAmt = Number(createForm.budget) || 250000;
+    const advanceAmt = Math.min(budgetAmt, Math.max(0, Number(createForm.advance) || 0));
     const newProj: AdminProject = {
       id: `PRJ-${1046 + projects.length}`,
       title: createForm.title.trim() || 'Luxury Bathroom Renovation',
       customer: createForm.customer.trim() || 'New Customer',
       phone: createForm.phone.trim() || '+91 98480 00000',
       location: createForm.location.trim() || 'Hyderabad',
-      budget: Number(createForm.budget) || 250000,
+      budget: budgetAmt,
+      paidAmount: advanceAmt,
       quotationId: `QT-2026-0${95 + projects.length}`,
       startDate: createForm.startDate || '28 Dec 2026',
       completionDate: createForm.completionDate || '15 Jan 2027',
@@ -152,7 +157,14 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
       packageUsed: 'Bathex Premium',
     };
     setProjects((prev) => [newProj, ...prev]);
-    onNotify(`Created & assigned ${newProj.id} to ${createForm.staff}`);
+    if (advanceAmt > 0) {
+      onRecordAdvancePayment?.(newProj, advanceAmt);
+    }
+    onNotify(
+      advanceAmt > 0
+        ? `Created ${newProj.id} with ₹${advanceAmt.toLocaleString('en-IN')} advance recorded`
+        : `Created & assigned ${newProj.id} to ${createForm.staff}`
+    );
     setCreateForm({
       title: '',
       customer: '',
@@ -606,6 +618,12 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
                             <p className="text-[11px] font-bold text-navy">
                               ₹{proj.budget.toLocaleString('en-IN')}
                             </p>
+                            <p className="text-[10px] font-semibold text-emerald-700">
+                              Paid: ₹{(proj.paidAmount || 0).toLocaleString('en-IN')}{' '}
+                              <span className="text-amber-700">
+                                • Bal: ₹{Math.max(0, proj.budget - (proj.paidAmount || 0)).toLocaleString('en-IN')}
+                              </span>
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -743,6 +761,12 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
                       </p>
                       <p className="mt-0.5 text-[11px] font-semibold text-slate-700">
                         {proj.assignedStaff[0]} | ₹{proj.budget.toLocaleString('en-IN')}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-bold text-emerald-700">
+                        Paid: ₹{(proj.paidAmount || 0).toLocaleString('en-IN')}{' '}
+                        <span className="text-amber-700">
+                          | Balance: ₹{Math.max(0, proj.budget - (proj.paidAmount || 0)).toLocaleString('en-IN')}
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -916,8 +940,8 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
               <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
                 <div><p className="text-slate-400">Customer</p><p className="font-bold text-slate-900">{viewingProject.customer}</p><p>{viewingProject.phone}</p></div>
                 <div><p className="text-slate-400">Budget &amp; Quote</p><p className="font-extrabold text-navy">₹{viewingProject.budget.toLocaleString('en-IN')}</p><p>{viewingProject.quotationId}</p></div>
-                <div><p className="text-slate-400">Location</p><p className="font-semibold text-slate-800">{viewingProject.location}</p></div>
-                <div><p className="text-slate-400">Assigned Staff</p><p className="font-semibold text-slate-800">{viewingProject.assignedStaff.join(', ')}</p></div>
+                <div><p className="text-slate-400">Paid &amp; Balance</p><p className="font-bold text-emerald-700">Paid: ₹{(viewingProject.paidAmount || 0).toLocaleString('en-IN')}</p><p className="font-bold text-amber-700">Balance: ₹{Math.max(0, viewingProject.budget - (viewingProject.paidAmount || 0)).toLocaleString('en-IN')}</p></div>
+                <div><p className="text-slate-400">Location</p><p className="font-semibold text-slate-800">{viewingProject.location}</p><p className="text-[11px] text-slate-500">Staff: {viewingProject.assignedStaff.join(', ')}</p></div>
               </div>
 
               <div>

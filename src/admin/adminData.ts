@@ -71,6 +71,7 @@ export interface AdminProject {
   phone: string;
   location: string;
   budget: number;
+  paidAmount?: number;
   quotationId: string;
   startDate: string;
   completionDate: string;
@@ -425,6 +426,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     phone: '+91 97011 22334',
     location: 'Hitech City, Hyderabad',
     budget: 249000,
+    paidAmount: 150000,
     quotationId: 'QT-2026-089',
     startDate: '12 Dec 2026',
     completionDate: '30 Dec 2026',
@@ -444,6 +446,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     phone: '+91 98480 11223',
     location: 'Gachibowli, Hyderabad',
     budget: 185000,
+    paidAmount: 185000,
     quotationId: 'QT-2026-084',
     startDate: '01 Dec 2026',
     completionDate: '22 Dec 2026',
@@ -463,6 +466,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     phone: '+91 98490 33445',
     location: 'Madhapur, Hyderabad',
     budget: 162000,
+    paidAmount: 75000,
     quotationId: 'QT-2026-091',
     startDate: '20 Dec 2026',
     completionDate: '10 Jan 2027',
@@ -482,6 +486,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     phone: '+91 98450 77889',
     location: 'Indiranagar, Bengaluru',
     budget: 399000,
+    paidAmount: 120000,
     quotationId: 'QT-2026-079',
     startDate: '18 Dec 2026',
     completionDate: '14 Jan 2027',
@@ -501,6 +506,7 @@ export const INITIAL_ADMIN_PROJECTS: AdminProject[] = [
     phone: '+91 99123 44556',
     location: 'Kondapur, Hyderabad',
     budget: 118000,
+    paidAmount: 25000,
     quotationId: 'QT-2026-075',
     startDate: '15 Dec 2026',
     completionDate: '05 Jan 2027',

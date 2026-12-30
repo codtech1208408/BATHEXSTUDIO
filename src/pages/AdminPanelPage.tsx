@@ -605,6 +605,21 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
               staffList={staffList}
               openAddOnMount={quickAddTarget === 'add-project'}
               onClearOpenAdd={() => setQuickAddTarget(null)}
+              onRecordAdvancePayment={(proj, adv) => {
+                setPayments((prev) => [
+                  {
+                    id: `PAY-${8841 + prev.length}`,
+                    orderOrProjectId: proj.id,
+                    customer: proj.customer,
+                    amount: adv,
+                    type: 'Advance',
+                    method: 'UPI',
+                    status: 'Received',
+                    date: '30 Dec 2026',
+                  },
+                  ...prev,
+                ]);
+              }}
               onNotify={showToast}
             />
           )}
@@ -664,7 +679,13 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
             />
           )}
           {activeModule === 'payments' && (
-            <PaymentsModule payments={payments} setPayments={setPayments} onNotify={showToast} />
+            <PaymentsModule
+              payments={payments}
+              setPayments={setPayments}
+              projects={projects}
+              setProjects={setProjects}
+              onNotify={showToast}
+            />
           )}
           {activeModule === 'quotations' && (
             <QuotationsModule quotations={quotations} setQuotations={setQuotations} onNotify={showToast} />

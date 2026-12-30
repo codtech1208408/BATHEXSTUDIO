@@ -19,6 +19,7 @@ import {
   AdminEnquiry,
   AdminInventoryItem,
   AdminPayment,
+  AdminProject,
   AdminQuotation,
   AdminStaffMember,
   AdminSupplier,
@@ -816,17 +817,92 @@ export const InventoryModule: React.FC<{
 export const PaymentsModule: React.FC<{
   payments: AdminPayment[];
   setPayments: React.Dispatch<React.SetStateAction<AdminPayment[]>>;
+  projects?: AdminProject[];
+  setProjects?: React.Dispatch<React.SetStateAction<AdminProject[]>>;
   onNotify: (msg: string) => void;
-}> = ({ payments, setPayments, onNotify }) => {
+}> = ({ payments, setPayments, projects = [], setProjects, onNotify }) => {
+  const [recordOpen, setRecordOpen] = useState(false);
+  const [receiptPay, setReceiptPay] = useState<AdminPayment | null>(null);
+  const [payForm, setPayForm] = useState({
+    refId: projects[0]?.id || '',
+    customer: projects[0]?.customer || '',
+    amount: '25000',
+    type: 'Partial' as AdminPayment['type'],
+    method: 'UPI' as AdminPayment['method'],
+  });
+
   const received = payments.filter((p) => p.status === 'Received').reduce((s, p) => s + p.amount, 0);
   const pending = payments.filter((p) => p.status === 'Pending').reduce((s, p) => s + p.amount, 0);
   const refunded = payments.filter((p) => p.status === 'Refunded').reduce((s, p) => s + p.amount, 0);
 
+  const selectedProj = projects.find((p) => p.id === payForm.refId);
+
+  const handleRecordPayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = Number(payForm.amount) || 0;
+    if (amt <= 0) return;
+
+    const newPay: AdminPayment = {
+      id: `PAY-${8841 + payments.length}`,
+      orderOrProjectId: payForm.refId || '#ORD-1247',
+      customer: payForm.customer.trim() || selectedProj?.customer || 'Walk-in Customer',
+      amount: amt,
+      type: payForm.type,
+      method: payForm.method,
+      status: 'Received',
+      date: '30 Dec 2026',
+    };
+    setPayments((prev) => [newPay, ...prev]);
+
+    if (selectedProj && setProjects) {
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === selectedProj.id
+            ? {
+                ...p,
+                paidAmount:
+                  payForm.type === 'Refund'
+                    ? Math.max(0, (p.paidAmount || 0) - amt)
+                    : (p.paidAmount || 0) + amt,
+              }
+            : p
+        )
+      );
+    }
+
+    onNotify(`Recorded ₹${amt.toLocaleString('en-IN')} (${payForm.type}) for ${newPay.customer}`);
+    setRecordOpen(false);
+    setReceiptPay(newPay);
+  };
+
+  const linkedProjectForReceipt = receiptPay
+    ? projects.find((p) => p.id === receiptPay.orderOrProjectId)
+    : undefined;
+
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-extrabold text-slate-900">Payments &amp; Transactions</h1>
-        <p className="text-xs text-slate-500">Track received, pending, advance, partial payments, refunds &amp; payment receipts.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">Payments &amp; Transactions</h1>
+          <p className="text-xs text-slate-500">Track received, pending, advance, partial payments, refunds &amp; payment receipts.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const first = projects[0];
+            setPayForm({
+              refId: first?.id || '',
+              customer: first?.customer || '',
+              amount: '25000',
+              type: 'Partial',
+              method: 'UPI',
+            });
+            setRecordOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1a2f52]"
+        >
+          <Plus className="h-4 w-4 text-[#E5B85B]" /> Record Payment
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -873,7 +949,11 @@ export const PaymentsModule: React.FC<{
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1.5">
-                      <button type="button" onClick={() => onNotify(`Receipt downloaded for ${pay.id}`)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                      <button
+                        type="button"
+                        onClick={() => setReceiptPay(pay)}
+                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                      >
                         Receipt
                       </button>
                       {pay.status === 'Pending' && (
@@ -896,6 +976,203 @@ export const PaymentsModule: React.FC<{
           </table>
         </div>
       </div>
+
+      {/* Record Customer Installment / Payment Modal */}
+      {recordOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">Record Customer Payment</h3>
+              <button type="button" onClick={() => setRecordOpen(false)} className="rounded-lg p-1 text-slate-400">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Select Project</label>
+                <select
+                  value={payForm.refId}
+                  onChange={(e) => {
+                    const p = projects.find((x) => x.id === e.target.value);
+                    setPayForm({
+                      ...payForm,
+                      refId: e.target.value,
+                      customer: p?.customer || payForm.customer,
+                    });
+                  }}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 font-medium"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.id} – {p.customer} ({p.title})
+                    </option>
+                  ))}
+                  <option value="#ORD-NEW">Custom Order / Reference</option>
+                </select>
+              </div>
+
+              {selectedProj && (
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center">
+                  <div>
+                    <p className="text-[10px] text-slate-400">Project Cost</p>
+                    <p className="font-extrabold text-navy">₹{selectedProj.budget.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-emerald-700">Paid So Far</p>
+                    <p className="font-extrabold text-emerald-700">₹{(selectedProj.paidAmount || 0).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-amber-700">Balance</p>
+                    <p className="font-extrabold text-amber-700">
+                      ₹{Math.max(0, selectedProj.budget - (selectedProj.paidAmount || 0)).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Customer Name</label>
+                <input
+                  required
+                  value={payForm.customer}
+                  onChange={(e) => setPayForm({ ...payForm, customer: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-bold text-slate-700">Amount Received (₹)</label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={payForm.amount}
+                  onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Payment Type</label>
+                  <select
+                    value={payForm.type}
+                    onChange={(e) => setPayForm({ ...payForm, type: e.target.value as AdminPayment['type'] })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  >
+                    <option value="Advance">Advance</option>
+                    <option value="Partial">Partial</option>
+                    <option value="Full Payment">Full Payment</option>
+                    <option value="Refund">Refund</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Payment Method</label>
+                  <select
+                    value={payForm.method}
+                    onChange={(e) => setPayForm({ ...payForm, method: e.target.value as AdminPayment['method'] })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  >
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Card">Card</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setRecordOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+              <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save &amp; Generate Receipt</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Printable Payment Receipt Modal */}
+      {receiptPay && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">
+                  BATHEX STUDIO • PAYMENT RECEIPT
+                </p>
+                <h3 className="mt-0.5 text-lg font-extrabold text-navy">{receiptPay.id}</h3>
+                <p className="text-xs text-slate-500">Date: {receiptPay.date}</p>
+              </div>
+              <button type="button" onClick={() => setReceiptPay(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Received From</p>
+                <p className="text-sm font-extrabold text-slate-900">{receiptPay.customer}</p>
+                <p className="text-slate-600">
+                  Ref: {receiptPay.orderOrProjectId}
+                  {linkedProjectForReceipt ? ` • ${linkedProjectForReceipt.title}` : ''}
+                </p>
+              </div>
+
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-3">
+                <div className="flex justify-between py-2">
+                  <span className="text-slate-500">Payment Type</span>
+                  <span className="font-bold text-slate-800">{receiptPay.type}</span>
+                </div>
+                <div className="flex justify-between py-2">
+                  <span className="text-slate-500">Payment Method</span>
+                  <span className="font-bold text-slate-800">{receiptPay.method}</span>
+                </div>
+                <div className="flex justify-between py-2">
+                  <span className="text-slate-500">Status</span>
+                  <span className="font-bold text-emerald-700">{receiptPay.status}</span>
+                </div>
+                <div className="flex justify-between py-2.5 text-sm font-extrabold text-navy">
+                  <span>Amount Paid</span>
+                  <span>₹{receiptPay.amount.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+
+              {linkedProjectForReceipt && (
+                <div className="grid grid-cols-3 gap-2 rounded-xl border border-amber-200/70 bg-amber-50/50 p-2.5 text-center">
+                  <div>
+                    <p className="text-[10px] text-slate-500">Project Cost</p>
+                    <p className="font-extrabold text-navy">₹{linkedProjectForReceipt.budget.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-emerald-700">Total Paid</p>
+                    <p className="font-extrabold text-emerald-700">₹{(linkedProjectForReceipt.paidAmount || 0).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-amber-700">Balance Due</p>
+                    <p className="font-extrabold text-amber-700">
+                      ₹{Math.max(0, linkedProjectForReceipt.budget - (linkedProjectForReceipt.paidAmount || 0)).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setReceiptPay(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNotify(`Printing / Saving Receipt ${receiptPay.id}`);
+                  window.print();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-[#E5B85B]"
+              >
+                <Download className="h-3.5 w-3.5" /> Print / Save Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
