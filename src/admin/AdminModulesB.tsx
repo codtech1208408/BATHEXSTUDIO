@@ -1018,7 +1018,7 @@ export const PaymentsModule: React.FC<{
                     <p className="font-extrabold text-navy">₹{selectedProj.budget.toLocaleString('en-IN')}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-emerald-700">Paid So Far</p>
+                    <p className="text-[10px] text-emerald-700">Paid</p>
                     <p className="font-extrabold text-emerald-700">₹{(selectedProj.paidAmount || 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
