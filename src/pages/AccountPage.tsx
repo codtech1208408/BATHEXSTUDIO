@@ -13,6 +13,7 @@ import {
   Star,
   Upload,
   User,
+  Wallet,
   Wrench,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -34,7 +35,7 @@ export const AccountPage: React.FC = () => {
 
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [activeTab, setActiveTab] = useState<
-    'profile' | 'orders' | 'bookings' | 'wishlist' | 'reviews' | 'support'
+    'profile' | 'orders' | 'bookings' | 'payments' | 'wishlist' | 'reviews' | 'support'
   >('orders');
   const [newAddress, setNewAddress] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
@@ -134,6 +135,7 @@ export const AccountPage: React.FC = () => {
   const tabs = [
     { id: 'orders' as const, label: 'Project Process', icon: Package },
     { id: 'bookings' as const, label: 'Renovation Bookings', icon: Calendar },
+    { id: 'payments' as const, label: 'Payment Details', icon: Wallet },
     { id: 'profile' as const, label: 'Profile & Addresses', icon: User },
     { id: 'wishlist' as const, label: 'Wishlist', icon: Heart },
     { id: 'reviews' as const, label: 'Ratings & Reviews', icon: Star },
@@ -379,11 +381,114 @@ export const AccountPage: React.FC = () => {
                       >
                         View Quotation
                       </button>
+                      <button
+                        onClick={() => setActiveTab('payments')}
+                        className="rounded-lg border border-navy px-4 py-2 text-xs font-bold text-navy hover:bg-navy hover:text-white"
+                      >
+                        View Payment &amp; Balance
+                      </button>
                     </div>
                   </div>
                 ))}
               </div>
             )}
+
+            {activeTab === 'payments' && (() => {
+              const customerPayments = [
+                {
+                  id: 'INST-01',
+                  title: 'BK-2026-308 – Booking Advance (Bathex Premium)',
+                  total: 25000,
+                  paid: 25000,
+                  date: '18 Dec 2026 • UPI',
+                },
+                {
+                  id: 'INST-02',
+                  title: 'BK-2026-308 – Material & Tiling Stage',
+                  total: 50000,
+                  paid: 35000,
+                  date: '26 Dec 2026 • Bank Transfer',
+                },
+                {
+                  id: 'INST-03',
+                  title: 'BK-2026-308 – Final Handover Settlement',
+                  total: 65000,
+                  paid: 0,
+                  date: 'Pending on Completion',
+                },
+              ];
+              const totalAmt = customerPayments.reduce((s, p) => s + p.total, 0);
+              const totalPaid = customerPayments.reduce((s, p) => s + p.paid, 0);
+              const totalBalance = totalAmt - totalPaid;
+
+              return (
+                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Wallet className="h-5 w-5 text-gold-dark" />
+                      <h2 className="font-serif text-xl font-bold text-navy">
+                        Payment Details
+                      </h2>
+                    </div>
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-gold-dark">
+                      Balance: ₹{totalBalance.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
+                    <div className="rounded-xl bg-slate-50 p-3.5">
+                      <p className="text-xs font-semibold text-gray-500">Total Amount</p>
+                      <p className="mt-0.5 text-lg font-extrabold text-navy">
+                        ₹{totalAmt.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-emerald-50 p-3.5">
+                      <p className="text-xs font-semibold text-emerald-700">Paid</p>
+                      <p className="mt-0.5 text-lg font-extrabold text-emerald-700">
+                        ₹{totalPaid.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-amber-50 p-3.5">
+                      <p className="text-xs font-semibold text-amber-700">Balance</p>
+                      <p className="mt-0.5 text-lg font-extrabold text-amber-700">
+                        ₹{totalBalance.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-100">
+                    {customerPayments.map((pay) => {
+                      const bal = pay.total - pay.paid;
+                      return (
+                        <div
+                          key={pay.id}
+                          className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs sm:text-sm"
+                        >
+                          <div>
+                            <p className="font-bold text-navy">{pay.title}</p>
+                            <p className="mt-0.5 text-xs text-gray-500">
+                              Total: ₹{pay.total.toLocaleString('en-IN')} • {pay.date}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-emerald-700">
+                              Paid: ₹{pay.paid.toLocaleString('en-IN')}
+                            </p>
+                            <p
+                              className={`text-xs font-bold ${
+                                bal > 0 ? 'text-amber-700' : 'text-gray-400'
+                              }`}
+                            >
+                              Balance: ₹{bal.toLocaleString('en-IN')}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             {activeTab === 'profile' && (
               <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
