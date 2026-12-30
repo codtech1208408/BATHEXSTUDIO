@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import {
   Calendar,
+  Check,
+  CheckCircle2,
   Download,
+  FileCheck2,
   Heart,
   Headphones,
   LogOut,
@@ -10,6 +13,7 @@ import {
   Star,
   Upload,
   User,
+  Wrench,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PRODUCTS } from '../data/siteData';
@@ -128,7 +132,7 @@ export const AccountPage: React.FC = () => {
   const wishlistedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
 
   const tabs = [
-    { id: 'orders' as const, label: 'My Orders & Tracking', icon: Package },
+    { id: 'orders' as const, label: 'Project Process', icon: Package },
     { id: 'bookings' as const, label: 'Renovation Bookings', icon: Calendar },
     { id: 'profile' as const, label: 'Profile & Addresses', icon: User },
     { id: 'wishlist' as const, label: 'Wishlist', icon: Heart },
@@ -202,32 +206,86 @@ export const AccountPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Order Tracking Stepper */}
-                    <div className="my-4 grid grid-cols-4 gap-2 text-center text-[11px] font-semibold">
-                      {['Confirmed', 'Processing', 'Shipped', 'Delivered'].map(
-                        (step, idx) => {
-                          const steps = ['Confirmed', 'Processing', 'Shipped', 'Delivered'];
-                          const currentIdx = steps.indexOf(order.status);
-                          const reached = idx <= currentIdx;
-                          return (
-                            <div key={step}>
-                              <div
-                                className={`mx-auto h-2 w-full rounded-full ${
-                                  reached ? 'bg-gold' : 'bg-gray-200'
-                                }`}
-                              />
-                              <div
-                                className={`mt-1 ${
-                                  reached ? 'text-navy' : 'text-gray-400'
-                                }`}
-                              >
-                                {step}
-                              </div>
-                            </div>
-                          );
-                        }
-                      )}
-                    </div>
+                    {/* Project Process Stepper (matching Staff Project Details layout) */}
+                    {(() => {
+                      const processSteps = [
+                        { label: 'Assigned', icon: Check },
+                        { label: 'Site Visit', icon: Check },
+                        { label: 'Work in Progress', icon: Wrench },
+                        { label: 'Finished', icon: FileCheck2 },
+                        { label: 'Completed', icon: CheckCircle2 },
+                      ];
+                      const activeStepIdx =
+                        order.status === 'Delivered'
+                          ? 4
+                          : order.status === 'Shipped'
+                          ? 2
+                          : order.status === 'Processing'
+                          ? 1
+                          : 0;
+                      const pct =
+                        order.status === 'Delivered'
+                          ? 100
+                          : order.status === 'Shipped'
+                          ? 60
+                          : order.status === 'Processing'
+                          ? 35
+                          : 15;
+
+                      return (
+                        <div className="my-4 rounded-xl border border-gray-100 bg-slate-50/70 p-4">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-navy sm:text-sm">
+                              Project Process
+                            </span>
+                            <span className="text-xs font-bold text-navy">
+                              {pct}% Completed
+                            </span>
+                          </div>
+
+                          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className="gold-gradient h-full rounded-full transition-all duration-300"
+                            />
+                          </div>
+
+                          <div className="mt-4 grid grid-cols-5 gap-1 text-center">
+                            {processSteps.map((step, idx) => {
+                              const Icon = step.icon;
+                              const done = idx <= activeStepIdx;
+                              const current = idx === activeStepIdx;
+                              return (
+                                <div key={step.label} className="flex flex-col items-center">
+                                  <div
+                                    className={`flex items-center justify-center rounded-full transition ${
+                                      current
+                                        ? 'gold-gradient h-9 w-9 text-navy shadow-gold'
+                                        : done
+                                        ? 'h-7 w-7 bg-gold-dark text-white'
+                                        : 'h-7 w-7 border border-gray-300 bg-gray-100 text-gray-400'
+                                    }`}
+                                  >
+                                    <Icon className="h-3.5 w-3.5" />
+                                  </div>
+                                  <span
+                                    className={`mt-1.5 text-[10px] leading-tight ${
+                                      current
+                                        ? 'font-bold text-navy'
+                                        : done
+                                        ? 'font-semibold text-gray-700'
+                                        : 'text-gray-400'
+                                    }`}
+                                  >
+                                    {step.label}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm">
                       <span className="font-bold text-navy">
@@ -266,6 +324,54 @@ export const AccountPage: React.FC = () => {
                       <strong className="uppercase">{b.packageId}</strong> • Site Visit:{' '}
                       {b.visitDate} ({b.visitTime})
                     </p>
+                    <div className="mt-4 rounded-xl border border-gray-100 bg-slate-50/70 p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-navy sm:text-sm">
+                          Project Process
+                        </span>
+                        <span className="text-xs font-bold text-navy">60% Completed</span>
+                      </div>
+                      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                        <div className="gold-gradient h-full w-[60%] rounded-full" />
+                      </div>
+                      <div className="mt-4 grid grid-cols-5 gap-1 text-center">
+                        {[
+                          { label: 'Assigned', icon: Check, done: true, current: false },
+                          { label: 'Site Visit', icon: Check, done: true, current: false },
+                          { label: 'Work in Progress', icon: Wrench, done: true, current: true },
+                          { label: 'Finished', icon: FileCheck2, done: false, current: false },
+                          { label: 'Completed', icon: CheckCircle2, done: false, current: false },
+                        ].map((step) => {
+                          const Icon = step.icon;
+                          return (
+                            <div key={step.label} className="flex flex-col items-center">
+                              <div
+                                className={`flex items-center justify-center rounded-full ${
+                                  step.current
+                                    ? 'gold-gradient h-9 w-9 text-navy shadow-gold'
+                                    : step.done
+                                    ? 'h-7 w-7 bg-gold-dark text-white'
+                                    : 'h-7 w-7 border border-gray-300 bg-gray-100 text-gray-400'
+                                }`}
+                              >
+                                <Icon className="h-3.5 w-3.5" />
+                              </div>
+                              <span
+                                className={`mt-1.5 text-[10px] leading-tight ${
+                                  step.current
+                                    ? 'font-bold text-navy'
+                                    : step.done
+                                    ? 'font-semibold text-gray-700'
+                                    : 'text-gray-400'
+                                }`}
+                              >
+                                {step.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <div className="mt-4 flex gap-3">
                       <button
                         onClick={() => showToast(`Quotation PDF opened for ${b.id}`)}
