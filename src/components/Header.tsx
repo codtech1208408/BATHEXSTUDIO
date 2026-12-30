@@ -153,16 +153,24 @@ export const Header: React.FC = () => {
               <Search className="h-5 w-5" />
             </button>
 
-            <button
-              onClick={() => handleNav('account')}
-              aria-label="Customer Account"
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold transition hover:bg-white/10 ${
-                currentPage === 'account' ? 'text-gold' : 'text-white/90 hover:text-gold'
-              }`}
-            >
-              <User className="h-4 w-4" />
-              <span>{isLoggedIn ? 'Account' : 'Login'}</span>
-            </button>
+            {isLoggedIn ? (
+              <button
+                onClick={() => handleNav('account')}
+                aria-label="Customer Account"
+                className={`rounded-full p-2 transition hover:bg-white/10 ${
+                  currentPage === 'account' ? 'text-gold' : 'text-white/90 hover:text-gold'
+                }`}
+              >
+                <User className="h-5 w-5" />
+              </button>
+            ) : (
+              <button
+                onClick={() => handleNav('account')}
+                className="gold-gradient gold-gradient-hover rounded-full px-4 py-1.5 text-xs font-bold text-navy shadow-sm transition"
+              >
+                Login
+              </button>
+            )}
 
             <button
               onClick={() => handleNav('cart')}
@@ -205,13 +213,22 @@ export const Header: React.FC = () => {
           >
             <Search className="h-5 w-5" />
           </button>
-          <button
-            onClick={() => handleNav('account')}
-            aria-label="Account"
-            className="rounded-full p-1 text-navy hover:bg-gray-100"
-          >
-            <User className="h-5 w-5" />
-          </button>
+          {isLoggedIn ? (
+            <button
+              onClick={() => handleNav('account')}
+              aria-label="Account"
+              className="rounded-full bg-slate-100 p-1.5 text-navy hover:bg-gray-200"
+            >
+              <User className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              onClick={() => handleNav('account')}
+              className="gold-gradient rounded-full px-2.5 py-1 text-[11px] font-bold text-navy shadow-xs"
+            >
+              Login
+            </button>
+          )}
           <button
             onClick={() => handleNav('cart')}
             aria-label="Cart"
