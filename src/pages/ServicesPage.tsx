@@ -115,7 +115,7 @@ export const ServicesPage: React.FC = () => {
           <span className="h-px w-10 bg-gold/60 sm:w-16" />
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {RENOVATION_PACKAGES.map((pkg, idx) => {
             const isPopular = pkg.id === 'premium';
             return (

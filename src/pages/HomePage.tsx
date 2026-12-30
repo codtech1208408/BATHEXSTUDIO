@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
           <span className="hidden h-px w-16 bg-gold/50 sm:block" />
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {RENOVATION_PACKAGES.map((pkg, idx) => {
             const isPopular = pkg.id === 'premium';
             return (

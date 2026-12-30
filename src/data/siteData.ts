@@ -55,8 +55,36 @@ export const HERO_SLIDES = [
 
 export const RENOVATION_PACKAGES: RenovationPackage[] = [
   {
-    id: 'classic',
+    id: 'essential',
     name: 'Bathex Essential',
+    pricePerSqFt: 650,
+    tagline:
+      'A clean, budget-friendly bathroom refresh with durable waterproofing and essential fixtures.',
+    image: '/images/gallery-5-after.png',
+    gallery: ['/images/gallery-5-after.png', '/images/prod-basin.png', '/images/prod-tiles.png'],
+    highlights: ['Budget Friendly', 'Durable Finishes', 'Quick Turnaround'],
+    inclusions: [
+      'Basic dismantling & surface preparation',
+      'Standard 2-coat polymer waterproofing',
+      'Anti-skid ceramic floor & wall tiles',
+      'Essential CPVC/UPVC plumbing updates',
+      'Compact ceramic wash basin & western commode',
+      'Standard chrome taps & overhead shower',
+    ],
+    exclusions: [
+      'Structural wall demolition beyond scope',
+      'Custom glass partitions or vanity cabinets',
+      'Exterior plumbing shaft repairs',
+    ],
+    customizationOptions: [
+      'Choice of 4+ essential tile shades',
+      'Add wall-mounted mirror & corner shelf',
+    ],
+    timeline: '10 – 12 Working Days',
+  },
+  {
+    id: 'classic',
+    name: 'Bathex Classic',
     pricePerSqFt: 800,
     tagline:
       'A smart and affordable bathroom solution with modern designs and quality fittings.',

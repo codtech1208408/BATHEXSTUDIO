@@ -16,7 +16,7 @@ export type PageRoute =
   | 'admin';
 
 export interface RenovationPackage {
-  id: 'classic' | 'premium' | 'suite';
+  id: 'essential' | 'classic' | 'premium' | 'suite';
   name: string;
   pricePerSqFt: number;
   tagline: string;
