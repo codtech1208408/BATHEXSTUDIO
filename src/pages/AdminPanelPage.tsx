@@ -650,7 +650,12 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
             <ServicesModule services={services} setServices={setServices} onNotify={showToast} />
           )}
           {activeModule === 'customers' && (
-            <CustomersModule customers={customers} setCustomers={setCustomers} onNotify={showToast} />
+            <CustomersModule
+              customers={customers}
+              setCustomers={setCustomers}
+              projects={projects}
+              onNotify={showToast}
+            />
           )}
           {activeModule === 'enquiries' && (
             <EnquiriesModule
@@ -665,6 +670,7 @@ export const AdminPanelPage: React.FC<{ onLogout?: () => void }> = ({ onLogout }
             <StaffModule
               staffList={staffList}
               setStaffList={setStaffList}
+              projects={projects}
               openAddOnMount={quickAddTarget === 'add-staff'}
               onClearOpenAdd={() => setQuickAddTarget(null)}
               onNotify={showToast}

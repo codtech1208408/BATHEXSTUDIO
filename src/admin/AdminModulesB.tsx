@@ -31,12 +31,50 @@ import {
 export const CustomersModule: React.FC<{
   customers: AdminCustomer[];
   setCustomers: React.Dispatch<React.SetStateAction<AdminCustomer[]>>;
+  projects?: AdminProject[];
   onNotify: (msg: string) => void;
-}> = ({ customers, setCustomers, onNotify }) => {
+}> = ({ customers, setCustomers, projects = [], onNotify }) => {
   const [search, setSearch] = useState('');
   const [cityFilter, setCityFilter] = useState('All');
   const [selected, setSelected] = useState<AdminCustomer | null>(null);
+  const [reportCustomer, setReportCustomer] = useState<AdminCustomer | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+
+  const downloadCustomerCsv = (cust: AdminCustomer) => {
+    const custProjects = projects.filter(
+      (p) => p.customer.toLowerCase() === cust.name.toLowerCase()
+    );
+    const rows = [
+      ['Customer ID', cust.id],
+      ['Customer Name', cust.name],
+      ['Phone', cust.phone],
+      ['Email', cust.email],
+      ['City', cust.city],
+      ['Total Orders', String(cust.totalOrders)],
+      ['Total Projects', String(cust.totalProjects)],
+      ['Total Spent (INR)', String(cust.totalSpent)],
+      [],
+      ['Project ID', 'Title', 'Status', 'Total Cost (INR)', 'Paid (INR)', 'Balance (INR)', 'Staff'],
+      ...custProjects.map((p) => [
+        p.id,
+        p.title,
+        p.status,
+        String(p.budget),
+        String(p.paidAmount || 0),
+        String(Math.max(0, p.budget - (p.paidAmount || 0))),
+        p.assignedStaff.join(' & '),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${cust.name.replace(/\s+/g, '_')}_Project_Report.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify(`Downloaded CSV report for ${cust.name}`);
+  };
 
   const cities = ['All', ...Array.from(new Set(customers.map((c) => c.city)))];
   const filtered = customers.filter((c) => {
@@ -92,16 +130,25 @@ export const CustomersModule: React.FC<{
                   <td className="px-4 py-3 text-slate-700">{cust.totalOrders} Orders • {cust.totalProjects} Projects</td>
                   <td className="px-4 py-3 font-extrabold text-navy">₹{cust.totalSpent.toLocaleString('en-IN')}</td>
                   <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelected(cust);
-                        setNoteDraft(cust.notes);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                    >
-                      <Eye className="h-3.5 w-3.5" /> View 360°
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelected(cust);
+                          setNoteDraft(cust.notes);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        <Eye className="h-3.5 w-3.5" /> View 360°
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReportCustomer(cust)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#0F1E36] px-2.5 py-1 text-[11px] font-bold text-[#E5B85B] hover:bg-[#1a2f52]"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Report
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -129,13 +176,127 @@ export const CustomersModule: React.FC<{
             <div className="mt-4 text-xs">
               <label className="mb-1 block font-bold text-slate-700">Customer Notes</label>
               <textarea rows={2} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
-              <div className="mt-2 flex justify-end">
+              <div className="mt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const c = selected;
+                    setSelected(null);
+                    setReportCustomer(c);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-navy px-4 py-2 text-xs font-bold text-navy hover:bg-slate-50"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download Report
+                </button>
                 <button type="button" onClick={saveNotes} className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save Notes</button>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {reportCustomer && (() => {
+        const custProjects = projects.filter(
+          (p) => p.customer.toLowerCase() === reportCustomer.name.toLowerCase()
+        );
+        const totalCost = custProjects.reduce((s, p) => s + p.budget, 0);
+        const totalPaid = custProjects.reduce((s, p) => s + (p.paidAmount || 0), 0);
+        const totalBal = Math.max(0, totalCost - totalPaid);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">
+                    BATHEX STUDIO • CUSTOMER PROJECT REPORT
+                  </p>
+                  <h3 className="mt-0.5 text-lg font-extrabold text-navy">
+                    {reportCustomer.name} ({reportCustomer.id})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {reportCustomer.phone} • {reportCustomer.email} • {reportCustomer.city}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setReportCustomer(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-4 text-xs">
+                <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-slate-50 p-3 text-center">
+                  <div>
+                    <p className="text-[10px] text-slate-400">Total Project Cost</p>
+                    <p className="text-sm font-extrabold text-navy">
+                      ₹{(totalCost || reportCustomer.totalSpent).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-emerald-700">Paid</p>
+                    <p className="text-sm font-extrabold text-emerald-700">
+                      ₹{(totalPaid || reportCustomer.totalSpent).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-amber-700">Balance</p>
+                    <p className="text-sm font-extrabold text-amber-700">
+                      ₹{totalBal.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 font-bold text-navy">Project Details</p>
+                  {custProjects.length > 0 ? (
+                    <div className="space-y-2">
+                      {custProjects.map((p) => (
+                        <div key={p.id} className="rounded-xl border border-slate-200 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-extrabold text-slate-900">{p.id} • {p.title}</p>
+                            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">{p.status} ({p.progress}%)</span>
+                          </div>
+                          <p className="mt-1 text-slate-600">{p.location} • Package: {p.packageUsed} • Staff: {p.assignedStaff.join(', ')}</p>
+                          <p className="mt-1 font-bold text-navy">
+                            Cost: ₹{p.budget.toLocaleString('en-IN')} •{' '}
+                            <span className="text-emerald-700">Paid: ₹{(p.paidAmount || 0).toLocaleString('en-IN')}</span> •{' '}
+                            <span className="text-amber-700">Balance: ₹{Math.max(0, p.budget - (p.paidAmount || 0)).toLocaleString('en-IN')}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 p-3 text-slate-600">
+                      {reportCustomer.projectHistory.map((h) => <p key={h}>• {h}</p>)}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Order History</p>{reportCustomer.orderHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+                  <div className="rounded-xl bg-slate-50 p-3"><p className="font-bold text-navy">Payment History</p>{reportCustomer.paymentHistory.map((h) => <p key={h} className="mt-1 text-slate-700">• {h}</p>)}</div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setReportCustomer(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">Close</button>
+                <button type="button" onClick={() => downloadCustomerCsv(reportCustomer)} className="inline-flex items-center gap-1.5 rounded-xl border border-navy px-4 py-2 text-xs font-bold text-navy hover:bg-slate-50">
+                  <Download className="h-3.5 w-3.5" /> Download CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNotify(`Printing / Saving PDF Report for ${reportCustomer.name}`);
+                    window.print();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-[#E5B85B]"
+                >
+                  <Download className="h-3.5 w-3.5" /> Print / Save PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
@@ -226,33 +387,85 @@ export const EnquiriesModule: React.FC<{
 interface StaffProjectPayment {
   id: string;
   staffId: string;
+  projectId?: string;
   project: string;
+  customer?: string;
+  totalCost?: number;
   amount: number;
+  paymentType?: 'Advance' | 'Partial' | 'Full Payment';
+  paymentMethod?: 'UPI' | 'Bank Transfer' | 'Card' | 'Cash';
   paidOn: string;
   status: 'Paid' | 'Pending';
 }
 
 const INITIAL_STAFF_PAYMENTS: StaffProjectPayment[] = [
-  { id: 'SP-1', staffId: 'STF-1042', project: 'PRJ-001 – Luxury Bathroom', amount: 20000, paidOn: '27 Dec 2026', status: 'Paid' },
-  { id: 'SP-2', staffId: 'STF-1042', project: 'PRJ-005 – Tile Installation', amount: 15000, paidOn: '18 Dec 2026', status: 'Paid' },
-  { id: 'SP-3', staffId: 'STF-1042', project: 'PRJ-008 – Kitchen Interior', amount: 10000, paidOn: 'Pending', status: 'Pending' },
-  { id: 'SP-4', staffId: 'STF-1045', project: 'PRJ-1041 – Guest Bath Upgrade', amount: 25000, paidOn: '22 Dec 2026', status: 'Paid' },
-  { id: 'SP-5', staffId: 'STF-1045', project: 'PRJ-1045 – Luxury Renovation', amount: 5000, paidOn: 'Pending', status: 'Pending' },
-  { id: 'SP-6', staffId: 'STF-1048', project: 'PRJ-1043 – Premium Bath Setup', amount: 60000, paidOn: '25 Dec 2026', status: 'Paid' },
+  { id: 'SP-1', staffId: 'STF-1042', projectId: 'PRJ-1045', project: 'PRJ-1045 – Luxury Bathroom Renovation', customer: 'Arjun Kumar', totalCost: 249000, amount: 20000, paymentType: 'Partial', paymentMethod: 'UPI', paidOn: '27 Dec 2026', status: 'Paid' },
+  { id: 'SP-2', staffId: 'STF-1042', projectId: 'PRJ-1042', project: 'PRJ-1042 – Master Suite Spa Remodel', customer: 'Meera Iyer', totalCost: 399000, amount: 15000, paymentType: 'Advance', paymentMethod: 'Bank Transfer', paidOn: '18 Dec 2026', status: 'Paid' },
+  { id: 'SP-3', staffId: 'STF-1042', projectId: 'PRJ-1043', project: 'PRJ-1043 – Premium Bath Setup', customer: 'Rahul Verma', totalCost: 162000, amount: 10000, paymentType: 'Partial', paymentMethod: 'UPI', paidOn: 'Pending', status: 'Pending' },
+  { id: 'SP-4', staffId: 'STF-1045', projectId: 'PRJ-1041', project: 'PRJ-1041 – Guest Bath Upgrade', customer: 'Sneha Rao', totalCost: 118000, amount: 25000, paymentType: 'Advance', paymentMethod: 'Cash', paidOn: '22 Dec 2026', status: 'Paid' },
+  { id: 'SP-5', staffId: 'STF-1045', projectId: 'PRJ-1045', project: 'PRJ-1045 – Luxury Bathroom Renovation', customer: 'Arjun Kumar', totalCost: 249000, amount: 5000, paymentType: 'Partial', paymentMethod: 'UPI', paidOn: 'Pending', status: 'Pending' },
+  { id: 'SP-6', staffId: 'STF-1048', projectId: 'PRJ-1043', project: 'PRJ-1043 – Premium Bath Setup', customer: 'Rahul Verma', totalCost: 162000, amount: 60000, paymentType: 'Full Payment', paymentMethod: 'Bank Transfer', paidOn: '25 Dec 2026', status: 'Paid' },
 ];
 
 export const StaffModule: React.FC<{
   staffList: AdminStaffMember[];
   setStaffList: React.Dispatch<React.SetStateAction<AdminStaffMember[]>>;
+  projects?: AdminProject[];
   openAddOnMount?: boolean;
   onClearOpenAdd?: () => void;
   onNotify: (msg: string) => void;
-}> = ({ staffList, setStaffList, openAddOnMount, onClearOpenAdd, onNotify }) => {
+}> = ({ staffList, setStaffList, projects = [], openAddOnMount, onClearOpenAdd, onNotify }) => {
   const [subTab, setSubTab] = useState<'staff' | 'payments' | 'reports'>('staff');
   const [staffPayments, setStaffPayments] = useState<StaffProjectPayment[]>(INITIAL_STAFF_PAYMENTS);
   const [expandedStaffId, setExpandedStaffId] = useState<string>('STF-1042');
   const [addPaymentStaff, setAddPaymentStaff] = useState<AdminStaffMember | null>(null);
-  const [paymentForm, setPaymentForm] = useState({ project: 'PRJ-1045 – Luxury Bathroom', amount: '15000', status: 'Paid' as 'Paid' | 'Pending' });
+  const [staffReceipt, setStaffReceipt] = useState<StaffProjectPayment | null>(null);
+  const [reportStaff, setReportStaff] = useState<AdminStaffMember | null>(null);
+  const [reportProjectFilter, setReportProjectFilter] = useState<string>('All');
+  const [paymentForm, setPaymentForm] = useState({
+    projectId: projects[0]?.id || 'PRJ-1045',
+    customer: projects[0]?.customer || 'Arjun Kumar',
+    totalCost: String(projects[0]?.budget || 249000),
+    amount: '15000',
+    paymentType: 'Partial' as 'Advance' | 'Partial' | 'Full Payment',
+    paymentMethod: 'UPI' as 'UPI' | 'Bank Transfer' | 'Card' | 'Cash',
+    status: 'Paid' as 'Paid' | 'Pending',
+  });
+
+  const downloadStaffCsv = (st: AdminStaffMember, projFilter = 'All') => {
+    const list = staffPayments.filter(
+      (p) => p.staffId === st.id && (projFilter === 'All' || p.projectId === projFilter)
+    );
+    const rows = [
+      ['Staff ID', st.id],
+      ['Staff Name', st.name],
+      ['Role', st.role],
+      ['Department', st.department],
+      ['Project Filter', projFilter],
+      [],
+      ['Payment ID', 'Project', 'Customer', 'Total Cost (INR)', 'Paid/Amount (INR)', 'Type', 'Method', 'Paid On', 'Status'],
+      ...list.map((p) => [
+        p.id,
+        p.project,
+        p.customer || '-',
+        String(p.totalCost || 0),
+        String(p.amount),
+        p.paymentType || 'Partial',
+        p.paymentMethod || 'UPI',
+        p.paidOn,
+        p.status,
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${st.name.replace(/\s+/g, '_')}_${projFilter}_Report.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify(`Downloaded CSV report for ${st.name}`);
+  };
 
   const [modalOpen, setModalOpen] = useState(Boolean(openAddOnMount));
   const [editing, setEditing] = useState<AdminStaffMember | null>(null);
@@ -335,18 +548,25 @@ export const StaffModule: React.FC<{
   const handleAddPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!addPaymentStaff) return;
+    const projObj = projects.find((p) => p.id === paymentForm.projectId);
     const newPay: StaffProjectPayment = {
-      id: `SP-${Date.now()}`,
+      id: `SP-${Date.now().toString().slice(-4)}`,
       staffId: addPaymentStaff.id,
-      project: paymentForm.project.trim() || 'PRJ-1045 – Bathroom Project',
+      projectId: paymentForm.projectId,
+      project: projObj ? `${projObj.id} – ${projObj.title}` : paymentForm.projectId,
+      customer: paymentForm.customer.trim() || projObj?.customer || 'Customer',
+      totalCost: Number(paymentForm.totalCost) || projObj?.budget || 0,
       amount: Number(paymentForm.amount) || 10000,
-      paidOn: paymentForm.status === 'Paid' ? '28 Dec 2026' : 'Pending',
+      paymentType: paymentForm.paymentType,
+      paymentMethod: paymentForm.paymentMethod,
+      paidOn: paymentForm.status === 'Paid' ? '31 Dec 2026' : 'Pending',
       status: paymentForm.status,
     };
     setStaffPayments((prev) => [newPay, ...prev]);
     setExpandedStaffId(addPaymentStaff.id);
-    onNotify(`Added ₹${newPay.amount.toLocaleString('en-IN')} payment for ${addPaymentStaff.name}`);
+    onNotify(`Added ₹${newPay.amount.toLocaleString('en-IN')} (${newPay.paymentMethod}) for ${addPaymentStaff.name}`);
     setAddPaymentStaff(null);
+    setStaffReceipt(newPay);
   };
 
   return (
@@ -433,6 +653,17 @@ export const StaffModule: React.FC<{
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        setReportProjectFilter('All');
+                        setReportStaff(st);
+                      }}
+                      title={`Download Report for ${st.name}`}
+                      className="rounded-lg bg-[#0F1E36] p-1 text-[#E5B85B] hover:bg-[#1a2f52]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => openEdit(st)}
                       title={`Edit ${st.name}`}
                       className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-100"
@@ -501,7 +732,19 @@ export const StaffModule: React.FC<{
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAddPaymentStaff(st)}
+                        onClick={() => {
+                          const firstProj = projects[0];
+                          setPaymentForm({
+                            projectId: firstProj?.id || 'PRJ-1045',
+                            customer: firstProj?.customer || 'Arjun Kumar',
+                            totalCost: String(firstProj?.budget || 249000),
+                            amount: '15000',
+                            paymentType: 'Partial',
+                            paymentMethod: 'UPI',
+                            status: 'Paid',
+                          });
+                          setAddPaymentStaff(st);
+                        }}
                         className="rounded-full bg-[#B38632] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#9c7328]"
                       >
                         + Add Payment
@@ -638,54 +881,275 @@ export const StaffModule: React.FC<{
       )}
 
       {subTab === 'reports' && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500">Total Staff Payouts</p>
-            <p className="mt-1 text-2xl font-extrabold text-navy">
-              ₹{staffPayments.filter((p) => p.status === 'Paid').reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}
-            </p>
-            <p className="mt-1 text-xs text-emerald-600">Across {staffList.length} active staff members</p>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900">Project-Wise Staff Reports</h3>
+              <p className="text-xs text-slate-500">Filter by a particular project and download individual staff reports (PDF / CSV).</p>
+            </div>
+            <select
+              value={reportProjectFilter}
+              onChange={(e) => setReportProjectFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700"
+            >
+              <option value="All">All Projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.id} – {p.title}</option>
+              ))}
+            </select>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500">Average Staff Rating</p>
-            <p className="mt-1 text-2xl font-extrabold text-amber-600">★ 4.85</p>
-            <p className="mt-1 text-xs text-slate-500">Based on 145 completed customer handovers</p>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500">Total Staff Payouts</p>
+              <p className="mt-1 text-2xl font-extrabold text-navy">
+                ₹{staffPayments.filter((p) => p.status === 'Paid' && (reportProjectFilter === 'All' || p.projectId === reportProjectFilter)).reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}
+              </p>
+              <p className="mt-1 text-xs text-emerald-600">Across {staffList.length} active staff members</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500">Average Staff Rating</p>
+              <p className="mt-1 text-2xl font-extrabold text-amber-600">★ 4.85</p>
+              <p className="mt-1 text-xs text-slate-500">Based on 145 completed customer handovers</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500">Pending Staff Settlements</p>
+              <p className="mt-1 text-2xl font-extrabold text-rose-600">
+                ₹{staffPayments.filter((p) => p.status === 'Pending' && (reportProjectFilter === 'All' || p.projectId === reportProjectFilter)).reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">Due upon milestone sign-off</p>
+            </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500">Pending Staff Settlements</p>
-            <p className="mt-1 text-2xl font-extrabold text-rose-600">
-              ₹{staffPayments.filter((p) => p.status === 'Pending').reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Due upon milestone sign-off</p>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {staffList.map((st) => {
+              const filteredPay = staffPayments.filter(
+                (p) => p.staffId === st.id && (reportProjectFilter === 'All' || p.projectId === reportProjectFilter)
+              );
+              const paid = filteredPay.filter((p) => p.status === 'Paid').reduce((s, p) => s + p.amount, 0);
+              const pend = filteredPay.filter((p) => p.status === 'Pending').reduce((s, p) => s + p.amount, 0);
+              return (
+                <div key={st.id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                  <div>
+                    <p className="text-sm font-extrabold text-slate-900">{st.name} <span className="text-xs font-normal text-slate-400">({st.id})</span></p>
+                    <p className="text-xs text-slate-500">{st.role}</p>
+                    <p className="mt-1 text-xs font-bold text-emerald-700">
+                      Paid: ₹{paid.toLocaleString('en-IN')} <span className="text-amber-700">• Pending: ₹{pend.toLocaleString('en-IN')}</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReportStaff(st)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1E36] px-3 py-2 text-xs font-bold text-[#E5B85B]"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Download Report
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {addPaymentStaff && (
+      {addPaymentStaff && (() => {
+        const selectedProj = projects.find((p) => p.id === paymentForm.projectId);
+        const totalCostNum = Number(paymentForm.totalCost) || selectedProj?.budget || 0;
+        const paidSoFar = staffPayments
+          .filter((p) => p.staffId === addPaymentStaff.id && p.projectId === paymentForm.projectId && p.status === 'Paid')
+          .reduce((s, p) => s + p.amount, 0);
+        const balanceNum = Math.max(0, totalCostNum - paidSoFar);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+            <form onSubmit={handleAddPayment} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 className="text-base font-extrabold text-slate-900">Record Staff Payment — {addPaymentStaff.name}</h3>
+                <button type="button" onClick={() => setAddPaymentStaff(null)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="mt-4 space-y-3 text-xs">
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Select Project</label>
+                  <select
+                    value={paymentForm.projectId}
+                    onChange={(e) => {
+                      const pr = projects.find((x) => x.id === e.target.value);
+                      setPaymentForm({
+                        ...paymentForm,
+                        projectId: e.target.value,
+                        customer: pr?.customer || paymentForm.customer,
+                        totalCost: String(pr?.budget || paymentForm.totalCost),
+                      });
+                    }}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 font-medium"
+                  >
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>{p.id} – {p.customer} ({p.title})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center">
+                  <div>
+                    <p className="text-[10px] text-slate-400">Total Cost</p>
+                    <p className="font-extrabold text-navy">₹{totalCostNum.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-emerald-700">Paid</p>
+                    <p className="font-extrabold text-emerald-700">₹{paidSoFar.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-amber-700">Balance</p>
+                    <p className="font-extrabold text-amber-700">₹{balanceNum.toLocaleString('en-IN')}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Customer Name</label>
+                  <input required value={paymentForm.customer} onChange={(e) => setPaymentForm({ ...paymentForm, customer: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Amount (₹)</label>
+                  <input type="number" required min={1} value={paymentForm.amount} onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block font-bold text-slate-700">Payment Type</label>
+                    <select value={paymentForm.paymentType} onChange={(e) => setPaymentForm({ ...paymentForm, paymentType: e.target.value as 'Advance' | 'Partial' | 'Full Payment' })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                      <option value="Advance">Advance</option>
+                      <option value="Partial">Partial</option>
+                      <option value="Full Payment">Full Payment</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-slate-700">Payment Method</label>
+                    <select value={paymentForm.paymentMethod} onChange={(e) => setPaymentForm({ ...paymentForm, paymentMethod: e.target.value as 'UPI' | 'Bank Transfer' | 'Card' | 'Cash' })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                      <option value="UPI">UPI</option>
+                      <option value="Bank Transfer">Bank Transfer</option>
+                      <option value="Card">Card</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-slate-700">Status</label>
+                  <select value={paymentForm.status} onChange={(e) => setPaymentForm({ ...paymentForm, status: e.target.value as 'Paid' | 'Pending' })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setAddPaymentStaff(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
+                <button type="submit" className="rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white">Save &amp; Generate Receipt</button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
+
+      {/* Staff Payment Receipt Modal */}
+      {staffReceipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleAddPayment} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">Add Payment — {addPaymentStaff.name}</h3>
-              <button type="button" onClick={() => setAddPaymentStaff(null)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
-            </div>
-            <div className="mt-4 space-y-3 text-xs">
-              <div><label className="mb-1 block font-bold">Project</label><input required value={paymentForm.project} onChange={(e) => setPaymentForm({ ...paymentForm, project: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-              <div><label className="mb-1 block font-bold">Amount (₹)</label><input type="number" required value={paymentForm.amount} onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
               <div>
-                <label className="mb-1 block font-bold">Status</label>
-                <select value={paymentForm.status} onChange={(e) => setPaymentForm({ ...paymentForm, status: e.target.value as 'Paid' | 'Pending' })} className="w-full rounded-xl border border-slate-200 px-3 py-2">
-                  <option value="Paid">Paid</option>
-                  <option value="Pending">Pending</option>
-                </select>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">BATHEX STUDIO • STAFF PAYMENT RECEIPT</p>
+                <h3 className="mt-0.5 text-lg font-extrabold text-navy">{staffReceipt.id}</h3>
+                <p className="text-xs text-slate-500">Date: {staffReceipt.paidOn}</p>
+              </div>
+              <button type="button" onClick={() => setStaffReceipt(null)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 space-y-2.5 text-xs">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="font-extrabold text-slate-900">{staffReceipt.project}</p>
+                <p className="text-slate-600">Customer: {staffReceipt.customer || '-'}</p>
+              </div>
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-3">
+                <div className="flex justify-between py-2"><span className="text-slate-500">Payment Type</span><span className="font-bold">{staffReceipt.paymentType || 'Partial'}</span></div>
+                <div className="flex justify-between py-2"><span className="text-slate-500">Payment Method</span><span className="font-bold">{staffReceipt.paymentMethod || 'UPI'}</span></div>
+                <div className="flex justify-between py-2"><span className="text-slate-500">Status</span><span className="font-bold text-emerald-700">{staffReceipt.status}</span></div>
+                <div className="flex justify-between py-2.5 text-sm font-extrabold text-navy"><span>Amount</span><span>₹{staffReceipt.amount.toLocaleString('en-IN')}</span></div>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setAddPaymentStaff(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Cancel</button>
-              <button type="submit" className="rounded-xl bg-[#B38632] px-4 py-2 text-xs font-bold text-white">Save Payment</button>
+              <button type="button" onClick={() => setStaffReceipt(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">Close</button>
+              <button type="button" onClick={() => { onNotify(`Printing Staff Receipt ${staffReceipt.id}`); window.print(); }} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-[#E5B85B]">
+                <Download className="h-3.5 w-3.5" /> Print / Save PDF
+              </button>
             </div>
-          </form>
+          </div>
         </div>
       )}
+
+      {/* Printable Individual Staff Report Modal */}
+      {reportStaff && (() => {
+        const list = staffPayments.filter(
+          (p) => p.staffId === reportStaff.id && (reportProjectFilter === 'All' || p.projectId === reportProjectFilter)
+        );
+        const totalPaid = list.filter((p) => p.status === 'Paid').reduce((s, p) => s + p.amount, 0);
+        const totalPending = list.filter((p) => p.status === 'Pending').reduce((s, p) => s + p.amount, 0);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">BATHEX STUDIO • STAFF PROJECT REPORT</p>
+                  <h3 className="mt-0.5 text-lg font-extrabold text-navy">{reportStaff.name} ({reportStaff.id})</h3>
+                  <p className="text-xs text-slate-500">{reportStaff.role} • {reportStaff.department} • Filter: {reportProjectFilter}</p>
+                </div>
+                <button type="button" onClick={() => setReportStaff(null)} className="rounded-lg p-1 text-slate-400"><X className="h-4 w-4" /></button>
+              </div>
+
+              <div className="mt-4 space-y-4 text-xs">
+                <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-slate-50 p-3 text-center">
+                  <div><p className="text-[10px] text-slate-400">Assigned Projects</p><p className="text-sm font-extrabold text-navy">{reportStaff.assignedProjects}</p></div>
+                  <div><p className="text-[10px] text-emerald-700">Total Paid</p><p className="text-sm font-extrabold text-emerald-700">₹{totalPaid.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-[10px] text-amber-700">Pending</p><p className="text-sm font-extrabold text-amber-700">₹{totalPending.toLocaleString('en-IN')}</p></div>
+                </div>
+
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full min-w-[540px] text-left text-[11px]">
+                    <thead className="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2">Project</th>
+                        <th className="px-3 py-2">Customer</th>
+                        <th className="px-3 py-2">Method</th>
+                        <th className="px-3 py-2">Amount</th>
+                        <th className="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {list.map((p) => (
+                        <tr key={p.id}>
+                          <td className="px-3 py-2 font-semibold text-slate-900">{p.project}</td>
+                          <td className="px-3 py-2 text-slate-600">{p.customer || '-'}</td>
+                          <td className="px-3 py-2 text-slate-600">{p.paymentType || 'Partial'} • {p.paymentMethod || 'UPI'}</td>
+                          <td className="px-3 py-2 font-bold text-navy">₹{p.amount.toLocaleString('en-IN')}</td>
+                          <td className="px-3 py-2 font-bold">{p.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setReportStaff(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">Close</button>
+                <button type="button" onClick={() => downloadStaffCsv(reportStaff, reportProjectFilter)} className="inline-flex items-center gap-1.5 rounded-xl border border-navy px-4 py-2 text-xs font-bold text-navy">
+                  <Download className="h-3.5 w-3.5" /> Download CSV
+                </button>
+                <button type="button" onClick={() => { onNotify(`Printing / Saving PDF Report for ${reportStaff.name}`); window.print(); }} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-[#E5B85B]">
+                  <Download className="h-3.5 w-3.5" /> Print / Save PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
