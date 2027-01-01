@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 
 interface ForgotPasswordFlowProps {
   role: 'admin' | 'customer' | 'staff';
@@ -23,6 +23,8 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [otpToken, setOtpToken] = useState('');
   const [otpExpiresAt, setOtpExpiresAt] = useState<number>(0);
   const [loading, setLoading] = useState(false);
@@ -235,26 +237,42 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({
           <div className="relative">
             <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               required
               minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New Password (min 6 chars)"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm text-slate-700 focus:border-navy focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-10 text-sm text-slate-700 focus:border-navy focus:bg-white focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowNewPassword((v) => !v)}
+              aria-label="Toggle new password visibility"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy"
+            >
+              {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
           <div className="relative">
             <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               required
               minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm New Password"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm text-slate-700 focus:border-navy focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-10 text-sm text-slate-700 focus:border-navy focus:bg-white focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((v) => !v)}
+              aria-label="Toggle confirm password visibility"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy"
+            >
+              {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
           <button
             type="submit"
