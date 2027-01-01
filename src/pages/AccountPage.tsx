@@ -19,6 +19,7 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react';
+import { ForgotPasswordFlow } from '../components/ForgotPasswordFlow';
 import { useApp } from '../context/AppContext';
 import { PRODUCTS } from '../data/siteData';
 
@@ -59,73 +60,78 @@ export const AccountPage: React.FC = () => {
               Access your orders, renovation bookings &amp; wishlist
             </p>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (authMode === 'forgot') {
-                  showToast('Password reset link sent to your email (Demo)');
-                  setAuthMode('login');
-                } else {
-                  setIsLoggedIn(true);
-                  showToast('Signed in to Bathex Studio');
-                }
-              }}
-              className="mt-6 space-y-4"
-            >
-              {authMode === 'register' && (
-                <input
-                  required
-                  type="text"
-                  placeholder="Full Name"
-                  className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+            {authMode === 'forgot' ? (
+              <div className="mt-6">
+                <ForgotPasswordFlow
+                  role="customer"
+                  onToast={showToast}
+                  onBack={() => setAuthMode('login')}
+                  onSuccess={() => {
+                    setAuthMode('login');
+                    showToast('Password updated! Please sign in with your new password.');
+                  }}
                 />
-              )}
-              <input
-                required
-                type="email"
-                defaultValue="ramesh.k@example.com"
-                placeholder="Email Address"
-                className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
-              />
-              {authMode !== 'forgot' && (
-                <input
-                  required
-                  type="password"
-                  defaultValue="••••••••"
-                  placeholder="Password"
-                  className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
-                />
-              )}
-              <button
-                type="submit"
-                className="gold-gradient gold-gradient-hover w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold"
-              >
-                {authMode === 'login'
-                  ? 'Login →'
-                  : authMode === 'register'
-                  ? 'Register →'
-                  : 'Send Reset Link'}
-              </button>
-            </form>
-
-            <div className="mt-5 flex justify-between text-xs font-semibold text-navy">
-              <button
-                onClick={() =>
-                  setAuthMode(authMode === 'login' ? 'register' : 'login')
-                }
-                className="hover:text-gold-dark"
-              >
-                {authMode === 'login' ? 'New customer? Register' : 'Back to Login'}
-              </button>
-              {authMode === 'login' && (
-                <button
-                  onClick={() => setAuthMode('forgot')}
-                  className="text-gray-500 hover:text-navy"
+              </div>
+            ) : (
+              <>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setIsLoggedIn(true);
+                    showToast('Signed in to Bathex Studio');
+                  }}
+                  className="mt-6 space-y-4"
                 >
-                  Forgot Password?
-                </button>
-              )}
-            </div>
+                  {authMode === 'register' && (
+                    <input
+                      required
+                      type="text"
+                      placeholder="Full Name"
+                      className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+                    />
+                  )}
+                  <input
+                    required
+                    type="email"
+                    defaultValue="ramesh.k@example.com"
+                    placeholder="Email Address"
+                    className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+                  />
+                  <input
+                    required
+                    type="password"
+                    defaultValue="••••••••"
+                    placeholder="Password"
+                    className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="gold-gradient gold-gradient-hover w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold"
+                  >
+                    {authMode === 'login' ? 'Login →' : 'Register →'}
+                  </button>
+                </form>
+
+                <div className="mt-5 flex justify-between text-xs font-semibold text-navy">
+                  <button
+                    onClick={() =>
+                      setAuthMode(authMode === 'login' ? 'register' : 'login')
+                    }
+                    className="hover:text-gold-dark"
+                  >
+                    {authMode === 'login' ? 'New customer? Register' : 'Back to Login'}
+                  </button>
+                  {authMode === 'login' && (
+                    <button
+                      onClick={() => setAuthMode('forgot')}
+                      className="text-gray-500 hover:text-navy"
+                    >
+                      Forgot Password?
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

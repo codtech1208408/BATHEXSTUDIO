@@ -26,15 +26,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const { action, email, otp, newPassword, password, token, expiresAt } = (req.body || {}) as {
-    action?: 'send-otp' | 'verify-reset' | 'login';
+  const { action, email, otp, newPassword, password, token, expiresAt, role = 'admin' } = (req.body || {}) as {
+    action?: 'send-otp' | 'verify-otp' | 'verify-reset' | 'login';
     email?: string;
     otp?: string;
     newPassword?: string;
     password?: string;
     token?: string;
     expiresAt?: number;
+    role?: 'admin' | 'customer' | 'staff';
   };
+
+  const portalLabel =
+    role === 'admin' ? 'Admin' : role === 'staff' ? 'Staff' : 'Customer';
+  const settingsKey =
+    role === 'admin'
+      ? 'admin_credentials'
+      : `${role}_credentials:${(email || smtpUser).trim().toLowerCase()}`;
 
   const targetEmail = (email || smtpUser).trim().toLowerCase();
 
@@ -55,17 +63,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
 
       await transporter.sendMail({
-        from: `"Bathex Studio Admin" <${smtpUser}>`,
+        from: `"Bathex Studio ${portalLabel}" <${smtpUser}>`,
         to: targetEmail,
-        subject: 'Bathex Studio — Admin Password Reset OTP',
+        subject: `Bathex Studio — ${portalLabel} Password Reset OTP`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
             <div style="background: #0F1E36; padding: 20px 24px; color: #E5B85B; font-size: 20px; font-weight: bold;">
-              BATHEX STUDIO — Admin Security
+              BATHEX STUDIO — ${portalLabel} Security
             </div>
             <div style="padding: 24px; color: #1f2937;">
-              <p style="margin: 0 0 12px;">Hello Admin,</p>
-              <p style="margin: 0 0 16px;">Use the following 6-digit verification code to reset your Bathex Studio Admin Portal password:</p>
+              <p style="margin: 0 0 12px;">Hello ${portalLabel},</p>
+              <p style="margin: 0 0 16px;">Use the following 6-digit verification code to reset your Bathex Studio ${portalLabel} password:</p>
               <div style="background: #f8fafc; border: 1px dashed #0F1E36; border-radius: 10px; padding: 16px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #0F1E36;">
                 ${code}
               </div>
@@ -87,6 +95,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const message = err instanceof Error ? err.message : 'Failed to send email';
       return res.status(500).json({ ok: false, error: message });
     }
+  }
+
+  if (action === 'verify-otp') {
+    if (!otp || !token || !expiresAt) {
+      return res.status(400).json({ ok: false, error: 'Missing OTP verification fields.' });
+    }
+    if (Date.now() > Number(expiresAt)) {
+      return res.status(400).json({ ok: false, error: 'OTP has expired. Please request a new code.' });
+    }
+    const expectedToken = signOtpToken(targetEmail, otp.trim(), Number(expiresAt), smtpPass);
+    if (expectedToken !== token) {
+      return res.status(400).json({ ok: false, error: 'Invalid OTP code. Please check your email and try again.' });
+    }
+    return res.status(200).json({ ok: true });
   }
 
   if (action === 'verify-reset') {
@@ -118,7 +140,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           Prefer: 'resolution=merge-duplicates',
         },
         body: JSON.stringify({
-          key: 'admin_credentials',
+          key: settingsKey,
           value: { email: targetEmail, passwordHash, updatedAt: new Date().toISOString() },
         }),
       }).catch(() => {});
@@ -139,7 +161,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (supabaseUrl && supabaseKey) {
       try {
         const r = await fetch(
-          `${supabaseUrl}/rest/v1/site_settings?key=eq.admin_credentials&select=value`,
+          `${supabaseUrl}/rest/v1/site_settings?key=eq.${encodeURIComponent(settingsKey)}&select=value`,
           {
             headers: {
               apikey: supabaseKey,

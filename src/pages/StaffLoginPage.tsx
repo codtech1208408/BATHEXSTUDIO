@@ -17,6 +17,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import { ForgotPasswordFlow } from '../components/ForgotPasswordFlow';
 import { useApp } from '../context/AppContext';
 import { COMPANY_INFO } from '../data/siteData';
 
@@ -32,6 +33,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
   const [openFooterSection, setOpenFooterSection] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -194,6 +196,23 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
               </p>
             </div>
 
+            {forgotMode ? (
+              <div className="mt-3 pb-2">
+                <ForgotPasswordFlow
+                  role="staff"
+                  initialEmail={staffId.includes('@') ? staffId : ''}
+                  compact
+                  onToast={showToast}
+                  onBack={() => setForgotMode(false)}
+                  onSuccess={(email) => {
+                    setStaffId(email);
+                    setPassword('');
+                    setForgotMode(false);
+                    showToast('Staff password updated! Sign in with your new password.');
+                  }}
+                />
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="mt-3 space-y-2.5 pb-2 sm:mt-4 sm:space-y-3">
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -243,7 +262,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => showToast('Contact admin at +91 9110664236 to reset staff password.')}
+                  onClick={() => setForgotMode(true)}
                   className="font-semibold text-gold-dark hover:underline"
                 >
                   Forgot Password?
@@ -258,6 +277,7 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
                 <span>Login to Dashboard</span>
               </button>
             </form>
+            )}
 
             {/* Subtle Gold Bottom Wave */}
             <svg
