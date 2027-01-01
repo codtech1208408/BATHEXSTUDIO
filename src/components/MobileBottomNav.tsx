@@ -4,7 +4,11 @@ import { useApp } from '../context/AppContext';
 import { PageRoute } from '../types';
 
 export const MobileBottomNav: React.FC = () => {
-  const { currentPage, navigate } = useApp();
+  const { currentPage, navigate, isLoggedIn } = useApp();
+
+  if (currentPage === 'account' && isLoggedIn) {
+    return null;
+  }
 
   const tabs: { label: string; route: PageRoute; icon: React.ReactNode }[] = [
     { label: 'Home', route: 'home', icon: <Home className="h-5 w-5" /> },
