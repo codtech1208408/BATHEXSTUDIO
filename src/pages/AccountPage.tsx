@@ -6,6 +6,8 @@ import {
   Check,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   FileCheck2,
   Heart,
   Headphones,
@@ -40,6 +42,12 @@ export const AccountPage: React.FC = () => {
   } = useApp();
 
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>('login');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [newAddress, setNewAddress] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
@@ -74,11 +82,54 @@ export const AccountPage: React.FC = () => {
               </div>
             ) : (
               <>
+                {authError && (
+                  <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    {authError}
+                  </div>
+                )}
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
-                    setIsLoggedIn(true);
-                    showToast('Signed in to Bathex Studio');
+                    setAuthError(null);
+                    setAuthLoading(true);
+                    try {
+                      const res = await fetch('/api/admin-reset-password', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          action: authMode === 'register' ? 'register' : 'login',
+                          role: 'customer',
+                          name: authName.trim(),
+                          email: authEmail.trim(),
+                          password: authPassword,
+                        }),
+                      });
+                      const data = (await res.json()) as {
+                        ok?: boolean;
+                        name?: string;
+                        email?: string;
+                        error?: string;
+                      };
+                      if (!res.ok || !data.ok) {
+                        setAuthError(data.error || 'Authentication failed.');
+                        return;
+                      }
+                      setUser((prev) => ({
+                        ...prev,
+                        name: data.name || authName.trim() || prev.name,
+                        email: data.email || authEmail.trim() || prev.email,
+                      }));
+                      setIsLoggedIn(true);
+                      showToast(
+                        authMode === 'register'
+                          ? 'Account created & signed in!'
+                          : 'Signed in to Bathex Studio'
+                      );
+                    } catch {
+                      setAuthError('Unable to reach authentication service.');
+                    } finally {
+                      setAuthLoading(false);
+                    }
                   }}
                   className="mt-6 space-y-4"
                 >
@@ -86,6 +137,8 @@ export const AccountPage: React.FC = () => {
                     <input
                       required
                       type="text"
+                      value={authName}
+                      onChange={(e) => setAuthName(e.target.value)}
                       placeholder="Full Name"
                       className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
                     />
@@ -93,37 +146,59 @@ export const AccountPage: React.FC = () => {
                   <input
                     required
                     type="email"
-                    defaultValue="ramesh.k@example.com"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
                     placeholder="Email Address"
                     className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
                   />
-                  <input
-                    required
-                    type="password"
-                    defaultValue="••••••••"
-                    placeholder="Password"
-                    className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
-                  />
+                  <div className="relative">
+                    <input
+                      required
+                      minLength={6}
+                      type={showAuthPassword ? 'text' : 'password'}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder="Password"
+                      className="w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm focus:border-gold focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthPassword((v) => !v)}
+                      aria-label="Toggle password visibility"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-navy"
+                    >
+                      {showAuthPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                   <button
                     type="submit"
-                    className="gold-gradient gold-gradient-hover w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold"
+                    disabled={authLoading}
+                    className="gold-gradient gold-gradient-hover w-full rounded-lg py-2.5 text-sm font-bold text-navy shadow-gold disabled:opacity-60"
                   >
-                    {authMode === 'login' ? 'Login →' : 'Register →'}
+                    {authLoading
+                      ? 'Please wait...'
+                      : authMode === 'login'
+                      ? 'Login →'
+                      : 'Register →'}
                   </button>
                 </form>
 
                 <div className="mt-5 flex justify-between text-xs font-semibold text-navy">
                   <button
-                    onClick={() =>
-                      setAuthMode(authMode === 'login' ? 'register' : 'login')
-                    }
+                    onClick={() => {
+                      setAuthError(null);
+                      setAuthMode(authMode === 'login' ? 'register' : 'login');
+                    }}
                     className="hover:text-gold-dark"
                   >
                     {authMode === 'login' ? 'New customer? Register' : 'Back to Login'}
                   </button>
                   {authMode === 'login' && (
                     <button
-                      onClick={() => setAuthMode('forgot')}
+                      onClick={() => {
+                        setAuthError(null);
+                        setAuthMode('forgot');
+                      }}
                       className="text-gray-500 hover:text-navy"
                     >
                       Forgot Password?

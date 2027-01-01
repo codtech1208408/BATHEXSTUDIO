@@ -467,6 +467,9 @@ export const StaffModule: React.FC<{
     onNotify(`Downloaded CSV report for ${st.name}`);
   };
 
+  const generateTempPassword = () =>
+    `BTX${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
   const [modalOpen, setModalOpen] = useState(Boolean(openAddOnMount));
   const [editing, setEditing] = useState<AdminStaffMember | null>(null);
   const [form, setForm] = useState({
@@ -475,6 +478,7 @@ export const StaffModule: React.FC<{
     department: 'Field Operations' as AdminStaffMember['department'],
     phone: '',
     email: '',
+    tempPassword: generateTempPassword(),
     active: true,
   });
 
@@ -488,7 +492,15 @@ export const StaffModule: React.FC<{
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '', active: true });
+    setForm({
+      name: '',
+      role: 'Field Technician',
+      department: 'Field Operations',
+      phone: '',
+      email: '',
+      tempPassword: generateTempPassword(),
+      active: true,
+    });
     setModalOpen(true);
   };
 
@@ -500,12 +512,13 @@ export const StaffModule: React.FC<{
       department: st.department,
       phone: st.phone,
       email: st.email,
+      tempPassword: '',
       active: st.active,
     });
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (editing) {
       setStaffList((prev) =>
@@ -531,7 +544,7 @@ export const StaffModule: React.FC<{
         role: form.role,
         department: form.department,
         phone: form.phone || '+91 98450 00000',
-        email: form.email || 'staff@bathexstudio.in',
+        email: form.email,
         assignedProjects: 0,
         completedTasks: 0,
         rating: 5.0,
@@ -539,10 +552,32 @@ export const StaffModule: React.FC<{
         permissions: ['View Projects', 'Update Progress'],
       };
       setStaffList((prev) => [newStaff, ...prev]);
-      onNotify(`Added staff member ${newStaff.name} (${newStaff.id})`);
+      if (newStaff.email && form.tempPassword.trim().length >= 6) {
+        void fetch('/api/admin-reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'create-staff',
+            staffId: newStaff.id,
+            name: newStaff.name,
+            email: newStaff.email,
+            password: form.tempPassword.trim(),
+            roleTitle: newStaff.role,
+          }),
+        });
+      }
+      onNotify(`Added ${newStaff.name} (${newStaff.id}) & sent credentials to ${newStaff.email}`);
     }
     setModalOpen(false);
-    setForm({ name: '', role: 'Field Technician', department: 'Field Operations', phone: '', email: '', active: true });
+    setForm({
+      name: '',
+      role: 'Field Technician',
+      department: 'Field Operations',
+      phone: '',
+      email: '',
+      tempPassword: generateTempPassword(),
+      active: true,
+    });
   };
 
   const handleAddPayment = (e: React.FormEvent) => {
@@ -1168,7 +1203,26 @@ export const StaffModule: React.FC<{
                 <option value="Quality & Support">Quality &amp; Support</option>
               </select>
               <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
-              <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email Address" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              <input required={!editing} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email Address (for login & credentials)" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              {!editing && (
+                <div className="flex gap-2">
+                  <input
+                    required
+                    minLength={6}
+                    value={form.tempPassword}
+                    onChange={(e) => setForm({ ...form, tempPassword: e.target.value })}
+                    placeholder="Temporary Password (min 6 chars)"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, tempPassword: generateTempPassword() })}
+                    className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-bold text-navy hover:bg-slate-100"
+                  >
+                    Generate
+                  </button>
+                </div>
+              )}
               <label className="flex items-center gap-2 font-semibold text-slate-700">
                 <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Active Account
               </label>

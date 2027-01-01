@@ -34,13 +34,42 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [openFooterSection, setOpenFooterSection] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast('Welcome back, Rajesh!');
-    onLoginSuccess();
+    setErrorMsg(null);
+    if (!staffId.trim() || !password) {
+      setErrorMsg('Please enter your Staff ID / Email and password.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin-reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'login',
+          role: 'staff',
+          email: staffId.trim(),
+          password,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; name?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || 'Invalid Staff ID/Email or password.');
+        return;
+      }
+      showToast(`Welcome back, ${data.name || 'Staff Member'}!`);
+      onLoginSuccess();
+    } catch {
+      setErrorMsg('Unable to verify credentials. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -214,6 +243,11 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
               </div>
             ) : (
             <form onSubmit={handleSubmit} className="mt-3 space-y-2.5 pb-2 sm:mt-4 sm:space-y-3">
+              {errorMsg && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">
+                  {errorMsg}
+                </div>
+              )}
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
@@ -271,10 +305,11 @@ export const StaffLoginPage: React.FC<StaffLoginPageProps> = ({
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-navy-light sm:py-3 sm:text-sm"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-navy-light disabled:opacity-60 sm:py-3 sm:text-sm"
               >
                 <LogIn className="h-4 w-4" />
-                <span>Login to Dashboard</span>
+                <span>{loading ? 'Signing In...' : 'Login to Dashboard'}</span>
               </button>
             </form>
             )}
