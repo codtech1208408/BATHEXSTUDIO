@@ -301,58 +301,25 @@ export const Header: React.FC = () => {
                 </button>
               </div>
 
-              {currentPage === 'account' &&
-              isLoggedIn &&
-              (customerTab === 'profile' || customerTab === 'orders') ? (
+              {currentPage === 'account' && isLoggedIn ? (
                 <div className="space-y-1.5">
-                  <button
-                    onClick={() => {
-                      setCustomerTab('profile');
-                      setMobileMenuOpen(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                      customerTab === 'profile'
-                        ? 'gold-gradient font-semibold text-navy'
-                        : 'text-white/90 hover:bg-white/10'
-                    }`}
-                  >
-                    <span>My Profile</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCustomerTab('orders');
-                      setMobileMenuOpen(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                      customerTab === 'orders'
-                        ? 'gold-gradient font-semibold text-navy'
-                        : 'text-white/90 hover:bg-white/10'
-                    }`}
-                  >
-                    <span>My Orders</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-1.5">
-                  {navLinks.map((item) => {
-                    const isCustomerHome =
-                      currentPage === 'account' && isLoggedIn && item.route === 'home';
-                    const active = isCustomerHome
-                      ? customerTab === 'home'
-                      : currentPage === item.route;
+                  {(
+                    [
+                      { id: 'home', label: 'Dashboard' },
+                      { id: 'profile', label: 'My Profile' },
+                      { id: 'orders', label: 'My Orders' },
+                      { id: 'projects', label: 'Projects' },
+                      { id: 'payments', label: 'Payments' },
+                    ] as const
+                  ).map((item) => {
+                    const active = customerTab === item.id;
                     return (
                       <button
-                        key={item.route}
+                        key={item.id}
                         onClick={() => {
-                          if (isCustomerHome) {
-                            setCustomerTab('home');
-                            setMobileMenuOpen(false);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          } else {
-                            handleNav(item.route);
-                          }
+                          setCustomerTab(item.id);
+                          setMobileMenuOpen(false);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
                           active
@@ -364,14 +331,25 @@ export const Header: React.FC = () => {
                       </button>
                     );
                   })}
-                  {currentPage === 'account' && isLoggedIn && (
-                    <button
-                      onClick={() => handleNav('home')}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-gold-light hover:bg-white/10"
-                    >
-                      <span>Visit Public Website →</span>
-                    </button>
-                  )}
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {navLinks.map((item) => {
+                    const active = currentPage === item.route;
+                    return (
+                      <button
+                        key={item.route}
+                        onClick={() => handleNav(item.route)}
+                        className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                          active
+                            ? 'gold-gradient font-semibold text-navy'
+                            : 'text-white/90 hover:bg-white/10'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                   <button
                     onClick={() => handleNav('booking')}
                     className="mt-3 w-full rounded-lg border border-gold bg-gold/10 px-3.5 py-2.5 text-left text-sm font-semibold text-gold-light"

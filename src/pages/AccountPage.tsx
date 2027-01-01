@@ -774,34 +774,6 @@ export const AccountPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Customer Mobile Bottom Navigation (Home, Projects, Payments, Profile) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-gold/25 bg-navy px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.2)] md:hidden">
-        <div className="grid grid-cols-4 items-center">
-          {tabs
-            .filter((t) => t.id !== 'orders')
-            .map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(t.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[11px] font-medium transition ${
-                  active ? 'text-gold' : 'text-white/75 hover:text-white'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 };
