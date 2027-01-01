@@ -7,6 +7,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { PackageModal } from './components/PackageModal';
 import { ProductModal } from './components/ProductModal';
 import { ServiceModal } from './components/ServiceModal';
+import { SplashScreen } from './components/SplashScreen';
 import { AppProvider, useApp } from './context/AppContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
@@ -35,6 +36,8 @@ const MainShell: React.FC = () => {
     selectedServiceModal,
     selectedGalleryModal,
   } = useApp();
+
+  const [showSplash, setShowSplash] = useState<boolean>(true);
 
   const [adminLoggedIn, setAdminLoggedIn] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -127,6 +130,10 @@ const MainShell: React.FC = () => {
         return <HomePage />;
     }
   };
+
+  if (showSplash && currentPage !== 'admin' && currentPage !== 'staff') {
+    return <SplashScreen onDone={() => setShowSplash(false)} />;
+  }
 
   if (currentPage === 'admin') {
     return (
