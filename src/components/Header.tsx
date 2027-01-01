@@ -286,10 +286,10 @@ export const Header: React.FC = () => {
             className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-72 flex-col justify-between bg-navy p-5 text-white shadow-2xl">
+          <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col justify-between bg-navy p-5 text-white shadow-2xl">
             <div>
               <div className="mb-6 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-                <div className="min-w-0 flex-1 overflow-hidden">
+                <div className="min-w-0 flex-1">
                   <BrandLogo dark compact />
                 </div>
                 <button
@@ -301,7 +301,9 @@ export const Header: React.FC = () => {
                 </button>
               </div>
 
-              {currentPage === 'account' && isLoggedIn ? (
+              {currentPage === 'account' &&
+              isLoggedIn &&
+              (customerTab === 'profile' || customerTab === 'orders') ? (
                 <div className="space-y-1.5">
                   <button
                     onClick={() => {
