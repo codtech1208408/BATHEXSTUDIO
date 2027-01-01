@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { uploadImageToCloudinary } from '../lib/cloudinary';
 import {
   Briefcase,
   Calendar,
@@ -1039,7 +1040,7 @@ export const AdminProjectsPage: React.FC<AdminProjectsPageProps> = ({
                 <label className="mb-1 block font-bold text-slate-700">Project Cover Image</label>
                 <div className="flex items-center gap-3">
                   <img src={editForm.image} alt="Cover" className="h-12 w-16 rounded-lg border border-slate-200 object-cover" />
-                  <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setEditForm({ ...editForm, image: URL.createObjectURL(f) }); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                  <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/projects'); setEditForm((prev) => ({ ...prev, image: url })); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { uploadImageToCloudinary } from '../lib/cloudinary';
 import {
   Download,
   Edit3,
@@ -495,10 +496,11 @@ export const ProjectsModule: React.FC<{
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setForm({ ...form, image: URL.createObjectURL(file) });
+                        const url = await uploadImageToCloudinary(file, 'bathex-studio/admin');
+                        setForm((prev) => ({ ...prev, image: url }));
                       }
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
@@ -826,10 +828,11 @@ export const ProductsModule: React.FC<{
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setForm({ ...form, image: URL.createObjectURL(file) });
+                        const url = await uploadImageToCloudinary(file, 'bathex-studio/admin');
+                        setForm((prev) => ({ ...prev, image: url }));
                       }
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
@@ -1057,10 +1060,11 @@ export const CategoriesModule: React.FC<{
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setForm({ ...form, image: URL.createObjectURL(file) });
+                        const url = await uploadImageToCloudinary(file, 'bathex-studio/admin');
+                        setForm((prev) => ({ ...prev, image: url }));
                       }
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
@@ -1352,10 +1356,11 @@ export const PackagesModule: React.FC<{
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setForm({ ...form, image: URL.createObjectURL(file) });
+                        const url = await uploadImageToCloudinary(file, 'bathex-studio/admin');
+                        setForm((prev) => ({ ...prev, image: url }));
                       }
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
@@ -1604,10 +1609,11 @@ export const ServicesModule: React.FC<{
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setForm({ ...form, image: URL.createObjectURL(file) });
+                        const url = await uploadImageToCloudinary(file, 'bathex-studio/admin');
+                        setForm((prev) => ({ ...prev, image: url }));
                       }
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"

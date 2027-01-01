@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useApp } from '../context/AppContext';
+import { uploadImageToCloudinary } from '../lib/cloudinary';
 
 type ProjectStatus =
   | 'In Progress'
@@ -223,12 +224,13 @@ export const StaffDashboardPage: React.FC<StaffDashboardPageProps> = ({
     showToast(`${selectedProject.id} updated to ${editStatus}`);
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
+    showToast('Uploading photo...');
+    const url = await uploadImageToCloudinary(file, 'bathex-studio/staff-progress');
     setEditPhotos((prev) => [...prev, url]);
-    showToast('Photo added');
+    showToast('Photo uploaded');
   };
 
   const statusBadgeClass = (status: string) => {

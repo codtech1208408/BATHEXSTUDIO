@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { PRODUCTS } from '../data/siteData';
 import {
+  fetchBookingsFromDb,
+  fetchOrdersFromDb,
+  saveBookingToDb,
+  saveOrderToDb,
+} from '../lib/db';
+import {
   BookingRecord,
   CartItem,
   GalleryProject,
@@ -177,6 +183,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [dbOrders, dbBookings] = await Promise.all([
+        fetchOrdersFromDb(),
+        fetchBookingsFromDb(),
+      ]);
+      if (!active) return;
+      if (dbOrders && dbOrders.length > 0) setOrders(dbOrders);
+      if (dbBookings && dbBookings.length > 0) setBookings(dbBookings);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const navigate = (page: PageRoute) => {
     setCurrentPage(page);
     if (typeof window !== 'undefined') {
@@ -254,6 +276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOrders((prev) => [newOrder, ...prev]);
     setLastOrder(newOrder);
     clearCart();
+    void saveOrderToDb(newOrder);
     return newOrder;
   };
 
@@ -266,6 +289,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'Scheduled',
     };
     setBookings((prev) => [newBooking, ...prev]);
+    void saveBookingToDb(newBooking);
     return newBooking;
   };
 

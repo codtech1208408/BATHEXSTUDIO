@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { uploadImageToCloudinary } from '../lib/cloudinary';
 import {
   Download,
   Edit3,
@@ -336,14 +337,14 @@ export const GalleryModule: React.FC<{
                 <label className="mb-1 block font-bold">Before Image</label>
                 <div className="flex items-center gap-3">
                   <img src={form.beforeImage} alt="Before Preview" className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" />
-                  <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, beforeImage: URL.createObjectURL(f) }); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                  <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/gallery'); setForm((prev) => ({ ...prev, beforeImage: url })); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
                 </div>
               </div>
               <div>
                 <label className="mb-1 block font-bold">After Image</label>
                 <div className="flex items-center gap-3">
                   <img src={form.image} alt="After Preview" className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" />
-                  <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, image: URL.createObjectURL(f) }); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                  <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/gallery'); setForm((prev) => ({ ...prev, image: url })); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
                 </div>
               </div>
             </div>
@@ -635,9 +636,12 @@ export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const f = e.target.files?.[0];
-                    if (f) setHeroImage(URL.createObjectURL(f));
+                    if (f) {
+                      const url = await uploadImageToCloudinary(f, 'bathex-studio/cms');
+                      setHeroImage(url);
+                    }
                   }}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
                 />
@@ -688,12 +692,12 @@ export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }>
               <div className="space-y-2.5 rounded-xl border border-slate-200 p-4">
                 <p className="font-bold text-slate-800">Dark Header / Footer Logo</p>
                 <img src={darkLogo} alt="Dark Logo" className="h-14 rounded-lg bg-[#0F1E36] p-2 object-contain" />
-                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setDarkLogo(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/cms'); setDarkLogo(url); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
               </div>
               <div className="space-y-2.5 rounded-xl border border-slate-200 p-4">
                 <p className="font-bold text-slate-800">Light Background Horizontal Logo</p>
                 <img src={lightLogo} alt="Light Logo" className="h-14 rounded-lg border border-slate-100 bg-white p-2 object-contain" />
-                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setLightLogo(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
+                <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/cms'); setLightLogo(url); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-white" />
               </div>
             </div>
 
@@ -748,7 +752,7 @@ export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }>
               <label className="mb-1.5 block font-bold text-slate-800">About Us Studio Image</label>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <img src={aboutImage} alt="About Studio" className="h-20 w-32 shrink-0 rounded-xl border border-slate-200 object-cover" />
-                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setAboutImage(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
+                <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/cms'); setAboutImage(url); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
               </div>
             </div>
             <div><label className="mb-1 block font-bold text-slate-800">About Us Copy</label><textarea rows={3} value={aboutText} onChange={(e) => setAboutText(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
@@ -777,7 +781,7 @@ export const WebsiteContentModule: React.FC<{ onNotify: (msg: string) => void }>
               <label className="mb-1.5 block font-bold text-slate-800">Social Share (OG) Image</label>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <img src={ogImage} alt="OG Preview" className="h-20 w-36 shrink-0 rounded-xl border border-slate-200 object-cover" />
-                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setOgImage(URL.createObjectURL(f)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
+                <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const url = await uploadImageToCloudinary(f, 'bathex-studio/cms'); setOgImage(url); } }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1 file:text-xs file:font-bold file:text-white" />
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
