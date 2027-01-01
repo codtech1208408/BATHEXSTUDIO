@@ -18,6 +18,8 @@ interface UserProfile {
   addresses: string[];
 }
 
+export type CustomerTab = 'home' | 'orders' | 'projects' | 'payments' | 'profile';
+
 interface AppContextType {
   currentPage: PageRoute;
   navigate: (page: PageRoute) => void;
@@ -45,6 +47,8 @@ interface AppContextType {
   setPreselectedBookingPackage: (pkgId: string) => void;
   isLoggedIn: boolean;
   setIsLoggedIn: (v: boolean) => void;
+  customerTab: CustomerTab;
+  setCustomerTab: (tab: CustomerTab) => void;
   user: UserProfile;
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
   orders: OrderRecord[];
@@ -127,6 +131,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return false;
   });
+  const [customerTab, setCustomerTab] = useState<CustomerTab>('home');
   const setIsLoggedIn = (v: boolean) => {
     setIsLoggedInState(v);
     if (typeof window !== 'undefined') {
@@ -293,6 +298,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPreselectedBookingPackage,
         isLoggedIn,
         setIsLoggedIn,
+        customerTab,
+        setCustomerTab,
         user,
         setUser,
         orders,

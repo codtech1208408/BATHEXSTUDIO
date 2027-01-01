@@ -21,6 +21,8 @@ export const Header: React.FC = () => {
     navigate,
     cartCount,
     isLoggedIn,
+    customerTab,
+    setCustomerTab,
     setSelectedCategory,
     searchQuery,
     setSearchQuery,
@@ -286,40 +288,76 @@ export const Header: React.FC = () => {
           />
           <div className="relative z-10 flex h-full w-72 flex-col justify-between bg-navy p-5 text-white shadow-2xl">
             <div>
-              <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
-                <BrandLogo dark compact />
+              <div className="mb-6 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+                <div className="min-w-0 flex-1 overflow-hidden">
+                  <BrandLogo dark compact />
+                </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg p-1.5 text-white/80 hover:bg-white/10"
+                  aria-label="Close menu"
+                  className="shrink-0 rounded-lg p-1.5 text-white/80 hover:bg-white/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="space-y-1.5">
-                {navLinks.map((item) => {
-                  const active = currentPage === item.route;
-                  return (
-                    <button
-                      key={item.route}
-                      onClick={() => handleNav(item.route)}
-                      className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                        active
-                          ? 'gold-gradient font-semibold text-navy'
-                          : 'text-white/90 hover:bg-white/10'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-                <button
-                  onClick={() => handleNav('booking')}
-                  className="mt-3 w-full rounded-lg border border-gold bg-gold/10 px-3.5 py-2.5 text-left text-sm font-semibold text-gold-light"
-                >
-                  Book Free Consultation →
-                </button>
-              </div>
+              {currentPage === 'account' && isLoggedIn ? (
+                <div className="space-y-1.5">
+                  <button
+                    onClick={() => {
+                      setCustomerTab('profile');
+                      setMobileMenuOpen(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                      customerTab === 'profile'
+                        ? 'gold-gradient font-semibold text-navy'
+                        : 'text-white/90 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>My Profile</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setCustomerTab('orders');
+                      setMobileMenuOpen(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                      customerTab === 'orders'
+                        ? 'gold-gradient font-semibold text-navy'
+                        : 'text-white/90 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>My Orders</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {navLinks.map((item) => {
+                    const active = currentPage === item.route;
+                    return (
+                      <button
+                        key={item.route}
+                        onClick={() => handleNav(item.route)}
+                        className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                          active
+                            ? 'gold-gradient font-semibold text-navy'
+                            : 'text-white/90 hover:bg-white/10'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => handleNav('booking')}
+                    className="mt-3 w-full rounded-lg border border-gold bg-gold/10 px-3.5 py-2.5 text-left text-sm font-semibold text-gold-light"
+                  >
+                    Book Free Consultation →
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 border-t border-white/10 pt-4 text-xs text-white/80">
