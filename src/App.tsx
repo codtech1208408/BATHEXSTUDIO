@@ -30,6 +30,7 @@ import { StaffLoginPage } from './pages/StaffLoginPage';
 const MainShell: React.FC = () => {
   const {
     currentPage,
+    isLoggedIn,
     toastMessage,
     selectedPackageModal,
     selectedProductModal,
@@ -186,7 +187,7 @@ const MainShell: React.FC = () => {
               {renderPage()}
             </div>
           </main>
-          <Footer />
+          {!(currentPage === 'account' && isLoggedIn) && <Footer />}
           <MobileBottomNav />
           <FloatingActions />
         </>

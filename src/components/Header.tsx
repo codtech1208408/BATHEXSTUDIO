@@ -337,11 +337,23 @@ export const Header: React.FC = () => {
               ) : (
                 <div className="space-y-1.5">
                   {navLinks.map((item) => {
-                    const active = currentPage === item.route;
+                    const isCustomerHome =
+                      currentPage === 'account' && isLoggedIn && item.route === 'home';
+                    const active = isCustomerHome
+                      ? customerTab === 'home'
+                      : currentPage === item.route;
                     return (
                       <button
                         key={item.route}
-                        onClick={() => handleNav(item.route)}
+                        onClick={() => {
+                          if (isCustomerHome) {
+                            setCustomerTab('home');
+                            setMobileMenuOpen(false);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          } else {
+                            handleNav(item.route);
+                          }
+                        }}
                         className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition ${
                           active
                             ? 'gold-gradient font-semibold text-navy'
@@ -352,6 +364,14 @@ export const Header: React.FC = () => {
                       </button>
                     );
                   })}
+                  {currentPage === 'account' && isLoggedIn && (
+                    <button
+                      onClick={() => handleNav('home')}
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-gold-light hover:bg-white/10"
+                    >
+                      <span>Visit Public Website →</span>
+                    </button>
+                  )}
                   <button
                     onClick={() => handleNav('booking')}
                     className="mt-3 w-full rounded-lg border border-gold bg-gold/10 px-3.5 py-2.5 text-left text-sm font-semibold text-gold-light"
