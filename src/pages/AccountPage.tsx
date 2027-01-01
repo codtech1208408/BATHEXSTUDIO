@@ -609,18 +609,9 @@ export const AccountPage: React.FC = () => {
             {activeTab === 'profile' && (
               <div className="space-y-5">
                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-xl font-bold text-navy">
-                      Personal Profile &amp; Saved Addresses
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setIsLoggedIn(false)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700"
-                    >
-                      <LogOut className="h-3.5 w-3.5" /> Logout
-                    </button>
-                  </div>
+                  <h2 className="font-serif text-xl font-bold text-navy">
+                    Personal Profile &amp; Saved Addresses
+                  </h2>
                   <div className="mt-4 space-y-3">
                     {user.addresses.map((addr, i) => (
                       <div
