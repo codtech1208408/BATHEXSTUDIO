@@ -26,11 +26,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const { action, email, otp, newPassword, token, expiresAt } = (req.body || {}) as {
-    action?: 'send-otp' | 'verify-reset';
+  const { action, email, otp, newPassword, password, token, expiresAt } = (req.body || {}) as {
+    action?: 'send-otp' | 'verify-reset' | 'login';
     email?: string;
     otp?: string;
     newPassword?: string;
+    password?: string;
     token?: string;
     expiresAt?: number;
   };
@@ -104,10 +105,66 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ ok: false, error: 'Invalid OTP code. Please check your email and try again.' });
     }
 
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+    if (supabaseUrl && supabaseKey) {
+      const passwordHash = crypto.createHash('sha256').update(newPassword).digest('hex');
+      await fetch(`${supabaseUrl}/rest/v1/site_settings`, {
+        method: 'POST',
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates',
+        },
+        body: JSON.stringify({
+          key: 'admin_credentials',
+          value: { email: targetEmail, passwordHash, updatedAt: new Date().toISOString() },
+        }),
+      }).catch(() => {});
+    }
+
     return res.status(200).json({
       ok: true,
       message: 'Admin password has been reset successfully.',
     });
+  }
+
+  if (action === 'login') {
+    if (!email || !password) {
+      return res.status(400).json({ ok: false, error: 'Email and password are required.' });
+    }
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+    if (supabaseUrl && supabaseKey) {
+      try {
+        const r = await fetch(
+          `${supabaseUrl}/rest/v1/site_settings?key=eq.admin_credentials&select=value`,
+          {
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${supabaseKey}`,
+            },
+          }
+        );
+        const rows = (await r.json()) as Array<{ value?: { email?: string; passwordHash?: string } }>;
+        const creds = rows?.[0]?.value;
+        if (!creds?.passwordHash) {
+          return res.status(401).json({
+            ok: false,
+            error: 'No admin password set yet. Please use Forgot Password? to set your password via SMTP OTP.',
+          });
+        }
+        const inputHash = crypto.createHash('sha256').update(password).digest('hex');
+        if (creds.email?.toLowerCase() !== targetEmail || creds.passwordHash !== inputHash) {
+          return res.status(401).json({ ok: false, error: 'Invalid admin email or password.' });
+        }
+        return res.status(200).json({ ok: true });
+      } catch {
+        return res.status(500).json({ ok: false, error: 'Unable to verify credentials.' });
+      }
+    }
+    return res.status(401).json({ ok: false, error: 'Please use Forgot Password? to set your password.' });
   }
 
   return res.status(400).json({ ok: false, error: 'Invalid action.' });

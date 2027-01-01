@@ -9,12 +9,12 @@ interface AdminLoginPageProps {
 
 export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }) => {
   const { navigate, showToast } = useApp();
-  const [adminId, setAdminId] = useState('brundavanaandco1@gmail.com');
-  const [password, setPassword] = useState('••••••••••••');
+  const [adminId, setAdminId] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const [mode, setMode] = useState<'login' | 'forgot-request' | 'forgot-verify'>('login');
-  const [resetEmail, setResetEmail] = useState('brundavanaandco1@gmail.com');
+  const [resetEmail, setResetEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,17 +23,36 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    const savedPass =
-      typeof window !== 'undefined' ? window.localStorage.getItem('bathex_admin_password') : null;
-    if (savedPass && password !== savedPass) {
-      setErrorMsg('Incorrect password. Please enter your updated password or reset it.');
+    if (!adminId.trim() || !password) {
+      setErrorMsg('Please enter your admin email and password.');
       return;
     }
-    showToast('Welcome back, Super Admin!');
-    onLoginSuccess();
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin-reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'login',
+          email: adminId.trim(),
+          password,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || 'Invalid admin email or password.');
+        return;
+      }
+      showToast('Welcome back, Super Admin!');
+      onLoginSuccess();
+    } catch {
+      setErrorMsg('Unable to verify credentials. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSendOtp = async (e: React.FormEvent) => {
@@ -159,7 +178,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
                   required
                   value={adminId}
                   onChange={(e) => setAdminId(e.target.value)}
-                  placeholder="brundavanaandco1@gmail.com"
+                  placeholder="Enter admin email"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-3 pl-10 pr-3 text-sm text-slate-700 transition focus:border-navy focus:bg-white focus:outline-none"
                 />
               </div>
@@ -174,7 +193,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
                   type="button"
                   onClick={() => {
                     setErrorMsg(null);
-                    setResetEmail(adminId.includes('@') ? adminId : 'brundavanaandco1@gmail.com');
+                    setResetEmail(adminId.includes('@') ? adminId : '');
                     setMode('forgot-request');
                   }}
                   className="text-xs font-bold text-amber-600 hover:underline"
@@ -205,9 +224,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F1E36] py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#1a2f52]"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F1E36] py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#1a2f52] disabled:opacity-60"
             >
-              <span>Sign In as Admin</span>
+              <span>{loading ? 'Signing In...' : 'Sign In as Admin'}</span>
               <span className="text-[#E5B85B]">→</span>
             </button>
           </form>
@@ -232,7 +252,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
                   required
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="brundavanaandco1@gmail.com"
+                  placeholder="Enter admin email"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-3 pl-10 pr-3 text-sm text-slate-700 transition focus:border-navy focus:bg-white focus:outline-none"
                 />
               </div>
